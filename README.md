@@ -46,6 +46,8 @@ Follow these steps to run the web app locally.
     - Rider, Visual Studio, or Visual Studio Code
     - Clone the [Collect API repository](https://github.com/DFE-Digital/SchoolAccount-CollectAPI) next to this one,
       as `SchoolAccount-CollectAPI`
+    - Optionally, the [Aspire CLI](https://aspire.dev/get-started/install-cli/), for running Aspire in the background
+      and managing single services: `dotnet tool install -g Aspire.Cli`
 
 2. Run the setup script from the repository root to restore the dotnet tools and enable the git hooks:
 
