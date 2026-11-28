@@ -5,4 +5,7 @@ internal static class ResourceNames
 {
     public const string Web = "web";
     public const string CollectApi = "collect-api";
+    public const string Sql = "sql";
+    public const string CollectPortal = "collect-portal";
+    public const string PortalMigrations = "portal-migrations";
 }

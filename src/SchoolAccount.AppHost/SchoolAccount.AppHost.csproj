@@ -4,14 +4,22 @@
     <IsPackable>false</IsPackable>
     <!-- The Collect API lives in its own repository, cloned next to this one. -->
     <CollectApiProjectPath>$(MSBuildThisFileDirectory)..\..\..\SchoolAccount-CollectAPI\src\SchoolAccount.Collect.Api\SchoolAccount.Collect.Api.csproj</CollectApiProjectPath>
+    <!-- So does the ledger database, whose image is SQL Server with CollectStateLedger built in. -->
+    <CollectStateLedgerDatabasePath>$(MSBuildThisFileDirectory)..\..\..\SchoolAccount-CollectStateLedgerDatabase</CollectStateLedgerDatabasePath>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" />
     <PackageReference Include="Aspire.Hosting.Dotnet" />
+    <PackageReference Include="Aspire.Hosting.SqlServer" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
   </ItemGroup>
 
   <ItemGroup>
     <AssemblyMetadata Include="CollectApiProjectPath" Value="$(CollectApiProjectPath)" />
+    <AssemblyMetadata
+      Include="CollectStateLedgerDatabasePath"
+      Value="$(CollectStateLedgerDatabasePath)"
+    />
   </ItemGroup>
 </Project>
