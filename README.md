@@ -65,6 +65,21 @@ Follow these steps to start the MVC locally.
    reused next time. See [ADR 0014](decisions/0014-use-aspire-to-run-the-app-and-its-dependencies.md) for how it fits
    together. Only one AppHost can run at a time, and starting a second stops the first.
 
+   To start only the dependencies (SQL Server, the Flyway runs and Azurite), use the `dependencies-only` launch profile,
+   or `aspire start -- DependenciesOnly=true`. The web app and the Collect API then wait, stopped, until you start them
+   from the dashboard or with `aspire resource web start` and `aspire resource collect-api start`.
+
+   The [Aspire CLI](https://aspire.dev) can also run the AppHost in the background and manage single resources, from
+   the repository root:
+
+   ```bash
+   aspire start                        # start the AppHost in the background
+   aspire describe                     # list resources with their state and addresses
+   aspire resource collect-api restart # start, stop or restart one resource
+   aspire logs ledger-migrations       # show one resource's logs
+   aspire stop                         # stop the AppHost
+   ```
+
    In Rider or Visual Studio you can use the equivalent `SchoolAccount.AppHost`, `https` or `docker-compose` run
    configurations from the toolbar.
 
