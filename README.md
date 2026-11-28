@@ -36,7 +36,7 @@ New decisions should follow the [ADR template](decisions/0000-adr-template.md).
 
 # Getting Started
 
-Follow these steps to start the MVC locally.
+Follow these steps to run the web app locally.
 
 **Note:** Windows users can use the `git bash` command prompt to run the project's `.sh` bash scripts.
 
@@ -55,13 +55,13 @@ Follow these steps to start the MVC locally.
    ./init.sh
    ```
 
-3. Run the MVC using one of the following:
+3. Start the web app using one of the following. Only Aspire starts the services it depends on as well.
 
-   | Method         | Command                                            | Outcome                                                                                      |
-   |----------------|----------------------------------------------------|----------------------------------------------------------------------------------------------|
-   | Aspire         | `dotnet run --project src/SchoolAccount.AppHost`   | Starts the MVC, the Collect API, SQL Server with seeded test data, and Azurite, with the Aspire dashboard |
-   | .NET CLI       | `dotnet run --project src/SchoolAccount.Web.Mvc`   | Runs the MVC on its own using the `https` launch profile                                      |
-   | Docker Compose | `docker compose up --build`                        | Starts the MVC in a container                                                                |
+   | Method         | Command                                          | Starts                                                                                    |
+   |----------------|--------------------------------------------------|-------------------------------------------------------------------------------------------|
+   | Aspire         | `dotnet run --project src/SchoolAccount.AppHost` | The web app, the Collect API, SQL Server with seeded test data, Azurite, and the Aspire dashboard |
+   | .NET CLI       | `dotnet run --project src/SchoolAccount.Web.Mvc` | The web app only, using the `https` launch profile                                        |
+   | Docker Compose | `docker compose up --build`                      | The web app only, in a container                                                          |
 
    Aspire is the simplest way to run everything. It prints a link to its dashboard, where you can watch each part
    start and see its logs. See [Running Locally with Aspire](docs/running-locally-with-aspire.md) for more, including
