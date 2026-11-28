@@ -8,7 +8,7 @@ namespace SchoolAccount.AppHost;
 /// <summary>
 /// SQL Server with COLLECTPortal and CollectStateLedger on it. The server is built from
 /// SchoolAccount-CollectStateLedgerDatabase, whose image creates CollectStateLedger and fills it
-/// with test data. COLLECTPortal is built by the Flyway folder under
+/// with test data. COLLECTPortal is built and filled by the Flyway folder under
 /// tests/SchoolAccount.E2ETests/Databases.
 /// </summary>
 internal static class CollectDatabases
@@ -107,7 +107,7 @@ internal static class CollectDatabases
             .WithEnvironment("FLYWAY_PASSWORD", sql.Resource.PasswordParameter)
             .WaitFor(database);
 
-        foreach (var folder in (string[])["conf", "migrations"])
+        foreach (var folder in (string[])["conf", "migrations", "seed"])
         {
             migrations.WithBindMount(
                 Path.Combine(flywayDirectory, folder),
