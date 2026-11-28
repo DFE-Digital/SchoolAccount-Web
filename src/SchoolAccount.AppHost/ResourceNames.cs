@@ -8,4 +8,6 @@ internal static class ResourceNames
     public const string Sql = "sql";
     public const string CollectPortal = "collect-portal";
     public const string PortalMigrations = "portal-migrations";
+    public const string Storage = "storage";
+    public const string Tables = "tables";
 }
