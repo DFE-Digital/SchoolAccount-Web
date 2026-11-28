@@ -43,7 +43,9 @@ internal static class CollectDatabases
             .AddSqlServer(ResourceNames.Sql)
             .WithDockerfile(FindLedgerRepository())
             .WithEnvironment("SEED_TEST_DATA", "true")
-            .WithHealthCheck(CollectStateLedgerReadyCheck.Name);
+            .WithHealthCheck(CollectStateLedgerReadyCheck.Name)
+            .WithLifetime(builder.GetDependencyLifetime())
+            .WithDependencyGroup();
 
         builder
             .Services.AddHealthChecks()
@@ -95,6 +97,7 @@ internal static class CollectDatabases
 
         var migrations = builder
             .AddContainer(ResourceNames.PortalMigrations, FlywayImage, FlywayTag)
+            .WithDependencyGroup()
             .WithArgs("migrate")
             // conf/flyway.toml leaves the connection to these settings.
             .WithEnvironment(
