@@ -7,8 +7,9 @@ namespace SchoolAccount.AppHost;
 
 /// <summary>
 /// SQL Server with COLLECTPortal and CollectStateLedger on it. The server is built from
-/// SchoolAccount-CollectStateLedgerDatabase, whose image creates and migrates CollectStateLedger.
-/// COLLECTPortal is built by the Flyway folder under tests/SchoolAccount.E2ETests/Databases.
+/// SchoolAccount-CollectStateLedgerDatabase, whose image creates CollectStateLedger and fills it
+/// with test data. COLLECTPortal is built by the Flyway folder under
+/// tests/SchoolAccount.E2ETests/Databases.
 /// </summary>
 internal static class CollectDatabases
 {
@@ -37,10 +38,11 @@ internal static class CollectDatabases
         );
 
         // The ledger image creates CollectStateLedger itself, then reports healthy here only once
-        // its migrations have run, so Aspire doesn't create that database.
+        // its migrations and test data are in, so Aspire doesn't create that database.
         var sql = builder
             .AddSqlServer(ResourceNames.Sql)
             .WithDockerfile(FindLedgerRepository())
+            .WithEnvironment("SEED_TEST_DATA", "true")
             .WithHealthCheck(CollectStateLedgerReadyCheck.Name);
 
         builder

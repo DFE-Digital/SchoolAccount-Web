@@ -4,8 +4,8 @@
 // - The web app.
 // - SQL Server with COLLECTPortal and CollectStateLedger. The server is built
 //   from SchoolAccount-CollectStateLedgerDatabase, cloned next to this one, and
-//   its image builds the ledger. COLLECTPortal is built by the Flyway folder
-//   under tests/SchoolAccount.E2ETests/Databases.
+//   its image builds and seeds the ledger. COLLECTPortal is built by the Flyway
+//   folder under tests/SchoolAccount.E2ETests/Databases.
 // - The Collect API, from its own repository cloned next to this one
 //   (../SchoolAccount-CollectAPI). The AppHost builds it, gives it the SQL
 //   Server above once both databases are migrated, and the web app waits for it
@@ -21,7 +21,7 @@
 // - WebApp.cs, CollectApi.cs, CollectDatabases.cs: one file per resource, each
 //   with an Add method, and a With method where another resource depends on it.
 // - CollectStateLedgerReadyCheck.cs: holds SQL Server back until the ledger is
-//   built.
+//   built and seeded.
 // - ResourceNames.cs: resource names.
 using SchoolAccount.AppHost;
 
