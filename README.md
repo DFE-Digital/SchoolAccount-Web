@@ -12,6 +12,7 @@ architecture tests.
 - [Testing Standards](docs/testing-standards.md) - conventions and practices for writing tests
 - [Integration Testing](docs/integration-testing.md) - guidance on integration testing of the controller endpoints
 - [Feature Flags](docs/feature-flags.md) - adding, gating, testing, switching and removing feature flags
+- [Running Locally with Aspire](docs/running-locally-with-aspire.md) - starting the app and its dependencies, the dashboard, the data, and troubleshooting
 - [E2E Tests](tests/SchoolAccount.E2ETests/README.md) - running the Playwright tests, and the test data the databases are seeded with
 
 Architecture decisions are recorded as ADRs in the [decisions](decisions) folder:
@@ -35,7 +36,7 @@ New decisions should follow the [ADR template](decisions/0000-adr-template.md).
 
 # Getting Started
 
-Follow these steps to start the MVC locally.
+Follow these steps to run the web app locally.
 
 **Note:** Windows users can use the `git bash` command prompt to run the project's `.sh` bash scripts.
 
@@ -45,6 +46,8 @@ Follow these steps to start the MVC locally.
     - Rider, Visual Studio, or Visual Studio Code
     - Clone the [Collect API repository](https://github.com/DFE-Digital/SchoolAccount-CollectAPI) next to this one,
       as `SchoolAccount-CollectAPI`
+    - Optionally, the [Aspire CLI](https://aspire.dev/get-started/install-cli/), for running Aspire in the background
+      and managing single services: `dotnet tool install -g Aspire.Cli`
 
 2. Run the setup script from the repository root to restore the dotnet tools and enable the git hooks:
 
@@ -52,33 +55,17 @@ Follow these steps to start the MVC locally.
    ./init.sh
    ```
 
-3. Run the MVC using one of the following:
+3. Start the web app using one of the following. Only Aspire starts the services it depends on as well.
 
-   | Method         | Command                                            | Outcome                                                                                      |
-   |----------------|----------------------------------------------------|----------------------------------------------------------------------------------------------|
-   | Aspire         | `dotnet run --project src/SchoolAccount.AppHost`   | Starts the MVC, the Collect API, SQL Server with seeded test data, and Azurite, with the Aspire dashboard |
-   | .NET CLI       | `dotnet run --project src/SchoolAccount.Web.Mvc`   | Runs the MVC on its own using the `https` launch profile                                      |
-   | Docker Compose | `docker compose up --build`                        | Starts the MVC in a container                                                                |
+   | Method         | Command                                          | Starts                                                                                    |
+   |----------------|--------------------------------------------------|-------------------------------------------------------------------------------------------|
+   | Aspire         | `dotnet run --project src/SchoolAccount.AppHost` | The web app, the Collect API, SQL Server with seeded test data, Azurite, and the Aspire dashboard |
+   | .NET CLI       | `dotnet run --project src/SchoolAccount.Web.Mvc` | The web app only, using the `https` launch profile                                        |
+   | Docker Compose | `docker compose up --build`                      | The web app only, in a container                                                          |
 
-   Aspire is the simplest way to run everything. It prints a link to its dashboard, which shows each resource, its
-   logs, and the traces and metrics both apps send. SQL Server and Azurite keep running after you stop it and are
-   reused next time. See [ADR 0014](decisions/0014-use-aspire-to-run-the-app-and-its-dependencies.md) for how it fits
-   together. Only one AppHost can run at a time, and starting a second stops the first.
-
-   To start only the dependencies (SQL Server, the Flyway runs and Azurite), use the `dependencies-only` launch profile,
-   or `aspire start -- DependenciesOnly=true`. The web app and the Collect API then wait, stopped, until you start them
-   from the dashboard or with `aspire resource web start` and `aspire resource collect-api start`.
-
-   The [Aspire CLI](https://aspire.dev) can also run the AppHost in the background and manage single resources, from
-   the repository root:
-
-   ```bash
-   aspire start                        # start the AppHost in the background
-   aspire describe                     # list resources with their state and addresses
-   aspire resource collect-api restart # start, stop or restart one resource
-   aspire logs ledger-migrations       # show one resource's logs
-   aspire stop                         # stop the AppHost
-   ```
+   Aspire is the simplest way to run everything. It prints a link to its dashboard, where you can watch each part
+   start and see its logs. See [Running Locally with Aspire](docs/running-locally-with-aspire.md) for more, including
+   starting only the dependencies, the Aspire CLI, and working with the data.
 
    In Rider or Visual Studio you can use the equivalent `SchoolAccount.AppHost`, `https` or `docker-compose` run
    configurations from the toolbar.
