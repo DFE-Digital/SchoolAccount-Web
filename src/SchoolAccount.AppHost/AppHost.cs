@@ -17,10 +17,16 @@
 //
 // Every resource reports healthy only once it answers requests on /health.
 //
+// Set DependenciesOnly=true to start only SQL Server, the Flyway runs and
+// Azurite. The web app and the Collect API then wait, stopped, until you start
+// them from the dashboard or with `aspire resource <name> start`.
+//
 // Where things live
 // - WebApp.cs, CollectApi.cs, CollectDatabases.cs, FeedbackStorage.cs: one file
 //   per resource, each with an Add method, and a With method where another
 //   resource depends on it.
+// - DependencyContainers.cs, DependenciesOnly.cs: settings for how resources
+//   start and live.
 // - ResourceNames.cs: resource names.
 using SchoolAccount.AppHost;
 
@@ -28,10 +34,17 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var databases = builder.AddCollectDatabases();
 
-var collectApi = builder.AddCollectApi().WithCollectDatabases(databases);
+var collectApi = builder
+    .AddCollectApi()
+    .WithCollectDatabases(databases)
+    .WithStartUnlessDependenciesOnly();
 
 var feedbackStorage = builder.AddFeedbackStorage();
 
-builder.AddWebApp().WithCollectApi(collectApi).WithFeedbackStorage(feedbackStorage);
+builder
+    .AddWebApp()
+    .WithCollectApi(collectApi)
+    .WithFeedbackStorage(feedbackStorage)
+    .WithStartUnlessDependenciesOnly();
 
 await builder.Build().RunAsync();
