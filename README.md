@@ -99,6 +99,19 @@ The project requires the following app configuration values to be overridden, id
 }
 ```
 
+To set them with the .NET CLI, run these from the repository root:
+
+```bash
+dotnet user-secrets set "OpenIDConnectSettings:ClientSecret" "<DSI-CLIENT-SECRET>" --project src/SchoolAccount.Web.Mvc
+dotnet user-secrets set "AcademiesApiClient:ApiKey" "<ACADEMIES-API-KEY>" --project src/SchoolAccount.Web.Mvc
+```
+
+To check what's set:
+
+```bash
+dotnet user-secrets list --project src/SchoolAccount.Web.Mvc
+```
+
 # Build and Test
 
 Use the .NET CLI to build or test the solution.
