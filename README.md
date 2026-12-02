@@ -92,7 +92,8 @@ The project requires the following app configuration values to be overridden, id
 {
   "OpenIDConnectSettings": {
     "Authority": "<URL-OF-DSI-OIDC-SERVER>",
-    "ClientId": "<DSI-CLIENT-ID>"
+    "ClientId": "<DSI-CLIENT-ID>",
+    "ClientSecret": "<DSI-CLIENT-SECRET>"
   },
   "AcademiesApiClient": {
     "BaseUrl": "<URL-OF-ACADEMIES-API>",

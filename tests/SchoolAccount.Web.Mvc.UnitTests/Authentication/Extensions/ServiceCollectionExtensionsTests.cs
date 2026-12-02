@@ -32,8 +32,9 @@ public class ServiceCollectionExtensionsTests
         oidc.ShouldSatisfyAllConditions(
             claim => claim.Authority.ShouldBe(UrlConstants.OidcAuthorityUrl),
             claim => claim.ClientId.ShouldBe("test-client-id"),
+            claim => claim.ClientSecret.ShouldBe("test-client-secret"),
             claim => claim.SignInScheme.ShouldBe(CookieAuthenticationDefaults.AuthenticationScheme),
-            claim => claim.ResponseType.ShouldBe(OpenIdConnectResponseType.IdToken),
+            claim => claim.ResponseType.ShouldBe(OpenIdConnectResponseType.Code),
             claim => claim.Scope.ShouldContain("organisation"),
             claim => claim.Scope.ShouldContain("email"),
             claim => claim.SaveTokens.ShouldBeTrue(),
@@ -69,6 +70,7 @@ public class ServiceCollectionExtensionsTests
             {
                 [$"{AuthenticationSettings.SectionName}:Authority"] = "https://idp.example.com",
                 [$"{AuthenticationSettings.SectionName}:ClientId"] = "test-client-id",
+                [$"{AuthenticationSettings.SectionName}:ClientSecret"] = "test-client-secret",
                 [$"{AuthenticationSettings.SectionName}:MetadataAddress"] =
                     "https://idp.example.com/.well-known/openid-configuration",
             }
