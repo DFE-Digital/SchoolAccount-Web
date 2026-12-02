@@ -43,6 +43,10 @@ public sealed class SupportService
 
 public record StepByStep
 {
+    public int Order { get; init; }
+
+    public string Key { get; init; }
+
     public string Title { get; init; }
 
     public string Body { get; init; }
