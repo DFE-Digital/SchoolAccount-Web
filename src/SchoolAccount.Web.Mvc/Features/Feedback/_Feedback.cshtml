@@ -8,19 +8,6 @@
         nameof(FeedbackForm.FeedbackMessage),
         out var error
     ) ? error : null;
-
-    var analyticsPage = ViewData["AnalyticsPage"]?.ToString();
-
-    var analyticsEnabled =
-        ViewData["EnableApplicationInsights"] is true &&
-        !string.IsNullOrWhiteSpace(analyticsPage);
-
-    string? AnalyticsId(string component, string name)
-    {
-        return analyticsEnabled
-            ? $"{analyticsPage}.feedback.{component}.{name}"
-            : null;
-    }
 }
 
 <section id="page-feedback"
@@ -39,7 +26,7 @@
                         id="open-feedback"
                         class="govuk-button footer-feedback__button govuk-!-margin-bottom-0 govuk-!-display-none"
                         aria-controls="tell-us-form"
-                        data-ai-id="@AnalyticsId("button", "give-feedback")">
+                        analytics-id="feedback.button.give-feedback">
                     Give feedback
                 </button>
             </div>
@@ -52,7 +39,7 @@
                    class="govuk-link"
                    rel="noreferrer noopener"
                    target="_blank"
-                   data-ai-id="@AnalyticsId("link", "give-feedback")">
+                   analytics-id="feedback.link.give-feedback">
                     Give feedback (opens in new tab)
                 </a>
             </p>
@@ -106,14 +93,14 @@
                     <div class="govuk-button-group">
                         <button type="submit"
                                 class="govuk-button"
-                                data-ai-id="@AnalyticsId("button", "send-feedback")">
+                                analytics-id="feedback.button.send-feedback">
                             Send feedback
                         </button>
 
                         <button id="cancel-feedback"
                                 type="button"
                                 class="govuk-button govuk-button--secondary govuk-!-display-none"
-                                data-ai-id="@AnalyticsId("button", "cancel-feedback")">
+                                analytics-id="feedback.button.cancel-feedback">
                             Cancel
                         </button>
                     </div>
