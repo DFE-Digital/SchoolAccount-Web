@@ -53,7 +53,7 @@
                      model="@steps"/>
         }
 
-        @if (!Model.MatView)
+        @if (Model is { MatView: false, IsCensusClosed: false })
         {
             <govuk-button-link
                 href="@Model.CallToAction.Url"
@@ -108,18 +108,21 @@
             </govuk-details>
         }
 
-        <div class="feedback-banner govuk-!-margin-top-0 govuk-!-margin-bottom-6">
-            <h2 class="govuk-heading-m">@Model.SupportService.Title</h2>
-            <p class="govuk-body">
-                <a
-                    href="@Model.SupportService.Url"
-                    class="govuk-link govuk-link--no-visited-state"
-                    rel="noreferrer noopener"
-                    target="_blank"
-                    data-ai-id="journey.main.link.contact-support">
-                    @Model.SupportService.Description</a>
-                for queries and help.
-            </p>
-        </div>
+        @if (!Model.IsCensusClosed)
+        {
+            <div class="feedback-banner govuk-!-margin-top-0 govuk-!-margin-bottom-6">
+                <h2 class="govuk-heading-m">@Model.SupportService.Title</h2>
+                <p class="govuk-body">
+                    <a
+                        href="@Model.SupportService.Url"
+                        class="govuk-link govuk-link--no-visited-state"
+                        rel="noreferrer noopener"
+                        target="_blank"
+                        data-ai-id="journey.main.link.contact-support">
+                        @Model.SupportService.Description</a>
+                    for queries and help.
+                </p>
+            </div>
+        }
     </div>
 </div>
