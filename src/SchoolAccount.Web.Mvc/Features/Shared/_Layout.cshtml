@@ -8,6 +8,19 @@
 
 @{
     Layout = "_GovUkPageTemplate";
+
+    var analyticsPage = ViewData["AnalyticsPage"]?.ToString();
+
+    var analyticsEnabled =
+        ViewData["EnableApplicationInsights"] is true &&
+        !string.IsNullOrWhiteSpace(analyticsPage);
+
+    string? AnalyticsId(string region, string component, string name)
+    {
+        return analyticsEnabled
+            ? $"{analyticsPage}.{region}.{component}.{name}"
+            : null;
+    }
 }
 
 @section Head {
@@ -19,22 +32,29 @@
     <header class="simple-gov-header" data-module="govuk-header">
         <div class="govuk-header__container govuk-width-container">
             <div class="govuk-header__logo">
-                <a href="#" class="govuk-header__link govuk-header__link--homepage">
+                <a href="#"
+                   class="govuk-header__link govuk-header__link--homepage"
+                   data-ai-id="@AnalyticsId("header", "link", "dfe-logo")">
                     <img src="~/assets/images/department-for-education_white.png"
                          alt="Department for Education"
                          class="govuk-header__logotype">
                 </a>
             </div>
+
             <div class="header-navigation">
                 @if (User.Identity?.IsAuthenticated is true)
                 {
-                    <span class="header-navigation__school">@HeaderContentProvider.OrganisationName</span>
-                    
+                    <span class="header-navigation__school">
+                        @HeaderContentProvider.OrganisationName
+                    </span>
+
                     @if (ViewData["HideSignOutLink"] is not true)
                     {
                         @using (Html.BeginForm("Logout", "Account", FormMethod.Post))
                         {
-                            <button type="submit" class="header-navigation__link">
+                            <button type="submit"
+                                    class="header-navigation__link"
+                                    data-ai-id="@AnalyticsId("header", "button", "sign-out")">
                                 Sign out
                             </button>
                         }
@@ -46,7 +66,8 @@
 }
 
 @section GovUkServiceNavigation {
-    <govuk-service-navigation service-name="School Account" service-url="/">
+    <govuk-service-navigation service-name="School Account"
+                              service-url="/">
         <govuk-service-navigation-nav>
         </govuk-service-navigation-nav>
     </govuk-service-navigation>
@@ -57,22 +78,31 @@
 @RenderBody()
 
 @section GovUkFooter {
-    @if (User.Identity?.IsAuthenticated is true && ViewData["HideFeedbackFooter"] is not true)
+    @if (User.Identity?.IsAuthenticated is true &&
+         ViewData["HideFeedbackFooter"] is not true)
     {
         <feature name="@FeatureFlags.FeedbackFooter">
             <partial name="~/Features/Feedback/_Feedback.cshtml" />
         </feature>
     }
+
     <govuk-footer>
         <govuk-footer-meta>
             <govuk-footer-meta-items>
-                <govuk-footer-meta-item href="https://accessibility-statements.education.gov.uk/statement/12">Accessibility statement</govuk-footer-meta-item>
                 <govuk-footer-meta-item
-                    href="https://www.gov.uk/government/publications/privacy-information-education-providers-workforce-including-teachers/privacy-information-education-providers-workforce-including-teachers">
+                    href="https://accessibility-statements.education.gov.uk/statement/12"
+                    data-ai-id="@AnalyticsId("footer", "link", "accessibility-statement")">
+                    Accessibility statement
+                </govuk-footer-meta-item>
+
+                <govuk-footer-meta-item
+                    href="https://www.gov.uk/government/publications/privacy-information-education-providers-workforce-including-teachers/privacy-information-education-providers-workforce-including-teachers"
+                    data-ai-id="@AnalyticsId("footer", "link", "privacy-notice")">
                     Privacy notice
                 </govuk-footer-meta-item>
             </govuk-footer-meta-items>
         </govuk-footer-meta>
+
         <govuk-footer-content-licence/>
         <govuk-footer-copyright/>
     </govuk-footer>
@@ -81,12 +111,19 @@
 @section BodyEnd {
     @Html.GovUkFrontendScriptImports()
 
-    <script type="module" src="~/lib/moj/moj-frontend-11.0.1.min.js" asp-append-version="true"></script>
+    <script type="module"
+            src="~/lib/moj/moj-frontend-11.0.1.min.js"
+            asp-append-version="true">
+    </script>
 
     <script type="module">
         import * as MOJFrontend from "/lib/moj/moj-frontend-11.0.1.min.js";
 
         MOJFrontend.initAll()
     </script>
-}
 
+    @if (ViewData["EnableApplicationInsights"] is true)
+    {
+        <partial name="_ApplicationInsightsLoader" />
+    }
+}
