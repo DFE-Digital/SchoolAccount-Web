@@ -74,18 +74,32 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
             response.EnsureSuccessStatusCode();
         }
 
-        var content = await response.Content.ReadFromJsonAsync<GetCensusJourneyApiResponse>(
+        var apiResponse = await response.Content.ReadFromJsonAsync<GetCensusJourneyApiResponse>(
             cancellationToken
         );
 
-        if (content is null)
+        if (apiResponse is null)
         {
             logger.LogError("Response from {RequestUri} was empty", _censusJourneyEndpoint);
 
             throw new Exception("Response from Collect API was empty");
         }
 
-        return CensusJourneyMapper.ToResponse(content);
+        var contentResponse = await httpClient.GetAsync(apiResponse.GuidanceUrl, cancellationToken);
+
+        var guidanceContent =
+            await contentResponse.Content.ReadFromJsonAsync<GetCensusJourneyGuidanceContainerResponse>(
+                cancellationToken
+            );
+
+        if (guidanceContent is null)
+        {
+            logger.LogError("Response from {RequestUri} was empty", apiResponse.GuidanceUrl);
+
+            throw new Exception("Response from Azure storage was empty");
+        }
+
+        return CensusJourneyMapper.ToResponse(apiResponse, guidanceContent);
     }
 
     private async Task LogProblem(HttpResponseMessage response, string requestUri)
