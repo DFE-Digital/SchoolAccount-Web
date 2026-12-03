@@ -62,6 +62,30 @@ public class ServiceCollectionExtensionsTests
         oidc.CallbackPath.Value.ShouldBe(UrlConstants.OidcSignInUrl);
     }
 
+    [Theory]
+    [InlineData("Authority")]
+    [InlineData("ClientId")]
+    [InlineData("ClientSecret")]
+    public void Fails_validation_when_a_setting_is_empty(string setting)
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        using var configuration = BuildConfiguration();
+        configuration[$"{AuthenticationSettings.SectionName}:{setting}"] = "";
+        services.AddDsiAuthentication(configuration);
+
+        var provider = services.BuildServiceProvider();
+
+        // Act
+        var exception = Should.Throw<OptionsValidationException>(() =>
+            provider.GetRequiredService<IOptions<AuthenticationSettings>>().Value
+        );
+
+        // Assert
+        exception.Message.ShouldContain(setting);
+    }
+
     private static ConfigurationManager BuildConfiguration()
     {
         var configManager = new ConfigurationManager();
