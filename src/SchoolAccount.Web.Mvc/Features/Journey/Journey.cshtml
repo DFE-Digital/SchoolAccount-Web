@@ -1,5 +1,4 @@
-﻿
-@model SchoolAccount.Web.Mvc.Features.Journey.JourneyViewModel
+﻿@model SchoolAccount.Web.Mvc.Features.Journey.JourneyViewModel
 @{
     ViewData["Title"] = "Journey";
     ViewData["EnableApplicationInsights"] = true;
@@ -43,8 +42,9 @@
 
         @if (Model.MatView)
         {
-            <partial name="~/Features/Shared/MultipleSchoolsStatusTable/MultipleSchoolsStatusTable.cshtml"
-                     model="@Model.MatSchoolsStatuses"/>
+            <partial
+                name="~/Features/Shared/MultipleSchoolsStatusTable/MultipleSchoolsStatusTable.cshtml"
+                model="@Model.MatSchoolsStatuses"/>
         }
 
         @if (Model.TryGetSteps(out var steps))
@@ -88,10 +88,12 @@
 
             @if (Model.StatusesUnavailable)
             {
-                <p class="govuk-body">Statuses are currently unavailable. When we can display status information, you can see what they mean below.</p>
+                <p class="govuk-body">Statuses are currently unavailable. When we can display status
+                    information, you can see what they mean below.</p>
             }
 
-            <p class="govuk-body">Statuses are updated overnight. You will be emailed when the status changes.</p>
+            <p class="govuk-body">Statuses are updated overnight. You will be emailed when the
+                status changes.</p>
 
             <govuk-details>
                 <govuk-details-summary

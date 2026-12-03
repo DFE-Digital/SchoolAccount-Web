@@ -7,7 +7,9 @@
     var messageError = errors.TryGetValue(
         nameof(FeedbackForm.FeedbackMessage),
         out var error
-    ) ? error : null;
+    )
+        ? error
+        : null;
 }
 
 <section id="page-feedback"
@@ -58,7 +60,8 @@
                            name="returnUrl"
                            value="@($"{Context.Request.Path}{Context.Request.QueryString}")"/>
 
-                    <div class="govuk-form-group @(messageError is not null ? "govuk-form-group--error" : null)">
+                    <div
+                        class="govuk-form-group @(messageError is not null ? "govuk-form-group--error" : null)">
 
                         <h2 class="govuk-label-wrapper">
                             <label class="govuk-label govuk-label--m"
@@ -83,11 +86,12 @@
                             </p>
                         }
 
-                        <textarea class="govuk-textarea @(messageError is not null ? "govuk-textarea--error" : null)"
-                                  id="FeedbackMessage"
-                                  name="FeedbackMessage"
-                                  rows="5"
-                                  aria-describedby="what-do-you-want-to-tell-us-hint @(messageError is not null ? "FeedbackMessage-error" : null)"></textarea>
+                        <textarea
+                            class="govuk-textarea @(messageError is not null ? "govuk-textarea--error" : null)"
+                            id="FeedbackMessage"
+                            name="FeedbackMessage"
+                            rows="5"
+                            aria-describedby="what-do-you-want-to-tell-us-hint @(messageError is not null ? "FeedbackMessage-error" : null)"></textarea>
                     </div>
 
                     <div class="govuk-button-group">
