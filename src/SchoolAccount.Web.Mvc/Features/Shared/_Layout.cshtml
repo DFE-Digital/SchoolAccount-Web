@@ -60,7 +60,7 @@
     </govuk-service-navigation>
 }
 
-<partial name="_ErrorSummary" />
+<partial name="_ErrorSummary"/>
 
 @RenderBody()
 
@@ -69,7 +69,7 @@
          ViewData["HideFeedbackFooter"] is not true)
     {
         <feature name="@FeatureFlags.FeedbackFooter">
-            <partial name="~/Features/Feedback/_Feedback.cshtml" />
+            <partial name="~/Features/Feedback/_Feedback.cshtml"/>
         </feature>
     }
 
@@ -78,13 +78,15 @@
             <govuk-footer-meta-items>
                 <govuk-footer-meta-item
                     href="https://accessibility-statements.education.gov.uk/statement/12"
-                    analytics-id="footer.link.accessibility-statement">
+                    analytics-id="footer.link.accessibility-statement"
+                    analytics-id-attribute="link-data-ai-id">
                     Accessibility statement
                 </govuk-footer-meta-item>
 
                 <govuk-footer-meta-item
                     href="https://www.gov.uk/government/publications/privacy-information-education-providers-workforce-including-teachers/privacy-information-education-providers-workforce-including-teachers"
-                    analytics-id="footer.link.privacy-notice">
+                    analytics-id="footer.link.privacy-notice"
+                    analytics-id-attribute="link-data-ai-id">
                     Privacy notice
                 </govuk-footer-meta-item>
             </govuk-footer-meta-items>
@@ -111,6 +113,6 @@
 
     @if (ViewData["EnableApplicationInsights"] is true)
     {
-        <partial name="_ApplicationInsightsLoader" />
+        <partial name="_ApplicationInsightsLoader"/>
     }
 }
