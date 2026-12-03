@@ -99,6 +99,8 @@ The project requires the following app configuration values to be overridden, id
 }
 ```
 
+The development values are in the team's Azure Key Vault. If you don't have access, ask a team member.
+
 To set them with the .NET CLI, run these from the repository root:
 
 ```bash
