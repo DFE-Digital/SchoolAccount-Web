@@ -1,4 +1,3 @@
-using JetBrains.Annotations;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -8,6 +7,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using SchoolAccount.IntegrationTests.Common.Fakes;
+using SchoolAccount.Web.Mvc.Authentication;
 
 namespace SchoolAccount.IntegrationTests.Common;
 
@@ -64,7 +64,11 @@ public class SchoolAccountWebApplicationFactory<TProgram> : WebApplicationFactor
                         })
                         .AddScheme<AuthenticationSchemeOptions, THandler>(schemeName, _ => { })
                         .AddScheme<AuthenticationSchemeOptions, THandler>(
-                            OpenIdConnectDefaults.AuthenticationScheme,
+                            DsiAuthenticationSchemes.CodeFlow,
+                            _ => { }
+                        )
+                        .AddScheme<AuthenticationSchemeOptions, THandler>(
+                            DsiAuthenticationSchemes.IdTokenFlow,
                             _ => { }
                         );
                     additionalConfigurableServices?.Invoke(services);
