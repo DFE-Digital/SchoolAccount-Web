@@ -14,4 +14,7 @@ public class AuthenticationSettings
 
     [Required]
     public required string ClientSecret { get; init; }
+
+    [Required]
+    public required string LegacyClientId { get; init; }
 }
