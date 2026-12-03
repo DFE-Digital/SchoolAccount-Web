@@ -1,17 +1,8 @@
 @model SchoolAccount.Web.Mvc.Features.Shared.StepByStep.StepByStepViewModelCollection
 
-@{
-    var analyticsPage = ViewData["AnalyticsPage"]?.ToString();
-
-    var analyticsEnabled =
-        ViewData["EnableApplicationInsights"] is true &&
-        !string.IsNullOrWhiteSpace(analyticsPage);
-}
-
 <div data-module="appstepnav"
      id="@Model.DetermineWrapperIdentifier()"
      data-id="@Model.Identifier"
-     data-analytics-page="@(analyticsEnabled ? analyticsPage : null)"
      @(Model.RememberOpenedSteps ? "data-remember-state=\"true\"" : "")
      class="app-step-nav js-hidden app-step-nav--large app-step-nav--tags"
      data-show-text="Show"
@@ -19,23 +10,22 @@
      data-show-all-text="Show all steps"
      data-hide-all-text="Hide all steps">
 
-    <ol class="app-step-nav__steps">
+    @* The show/hide all button is added by script, so its ID is parked here for the script below to copy across *@
+    <ol class="app-step-nav__steps"
+        analytics-id="step-by-step.button.toggle-all"
+        analytics-id-attribute="data-toggle-all-analytics-id">
 
         @foreach (var step in Model.Steps)
         {
-            var analyticsId = analyticsEnabled
-                ? $"{analyticsPage}.step-by-step.button.step-{step.Index}"
-                : null;
+        <li class="app-step-nav__step js-step"
+            id="step-@step.Index">
 
-            <li class="app-step-nav__step js-step"
-                id="step-@step.Index">
+            @* Title *@
+            <div class="app-step-nav__header js-toggle-panel"
+                 data-position="@step.Index"
+                 analytics-id="step-by-step.button.step-@step.Index">
 
-                @* Title *@
-                <div class="app-step-nav__header js-toggle-panel"
-                     data-position="@step.Index"
-                     data-ai-id="@analyticsId">
-
-                    <h2 class="app-step-nav__title">
+                <h2 class="app-step-nav__title">
                         <span class="app-step-nav__circle app-step-nav__circle--number">
                             <span class="app-step-nav__circle-inner">
                                 <span class="app-step-nav__circle-background">
@@ -47,24 +37,24 @@
                             </span>
                         </span>
 
-                        @if (step.TryGetStatus(out var status))
-                        {
-                            <strong class="govuk-tag @status.Colour status-tag govuk-tag--wide">
-                                @status.Label
-                            </strong>
-                        }
+                    @if (step.TryGetStatus(out var status))
+                    {
+                    <strong class="govuk-tag @status.Colour status-tag govuk-tag--wide">
+                        @status.Label
+                    </strong>
+                    }
 
-                        <span class="js-step-title">@step.Title</span>
-                    </h2>
-                </div>
+                    <span class="js-step-title">@step.Title</span>
+                </h2>
+            </div>
 
-                @* Content *@
-                <div class="app-step-nav__panel js-panel"
-                     id="@Model.DeterminePanelIdentifier(step.Index)">
-                    @step.Content
-                </div>
+            @* Content *@
+            <div class="app-step-nav__panel js-panel"
+                 id="@Model.DeterminePanelIdentifier(step.Index)">
+                @step.Content
+            </div>
 
-            </li>
+        </li>
         }
 
     </ol>
@@ -87,13 +77,6 @@
 
         new GOVUK.Modules.AppStepNav($element).init();
 
-        const analyticsPage =
-            $element.getAttribute("data-analytics-page");
-
-        if (!analyticsPage) {
-            return;
-        }
-
         $element.querySelectorAll(".js-toggle-panel").forEach(header => {
             const analyticsId = header.getAttribute("data-ai-id");
             const button = header.querySelector("button");
@@ -107,11 +90,12 @@
             ".js-step-controls-button"
         );
 
-        if (toggleAllButton) {
-            toggleAllButton.setAttribute(
-                "data-ai-id",
-                `${analyticsPage}.step-by-step.button.toggle-all`
-            );
+        const toggleAllAnalyticsId = $element
+            .querySelector(".app-step-nav__steps")
+            ?.getAttribute("data-toggle-all-analytics-id");
+
+        if (toggleAllButton && toggleAllAnalyticsId) {
+            toggleAllButton.setAttribute("data-ai-id", toggleAllAnalyticsId);
         }
     }
 

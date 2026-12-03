@@ -8,19 +8,6 @@
 
 @{
     Layout = "_GovUkPageTemplate";
-
-    var analyticsPage = ViewData["AnalyticsPage"]?.ToString();
-
-    var analyticsEnabled =
-        ViewData["EnableApplicationInsights"] is true &&
-        !string.IsNullOrWhiteSpace(analyticsPage);
-
-    string? AnalyticsId(string region, string component, string name)
-    {
-        return analyticsEnabled
-            ? $"{analyticsPage}.{region}.{component}.{name}"
-            : null;
-    }
 }
 
 @section Head {
@@ -34,7 +21,7 @@
             <div class="govuk-header__logo">
                 <a href="#"
                    class="govuk-header__link govuk-header__link--homepage"
-                   data-ai-id="@AnalyticsId("header", "link", "dfe-logo")">
+                   analytics-id="header.link.dfe-logo">
                     <img src="~/assets/images/department-for-education_white.png"
                          alt="Department for Education"
                          class="govuk-header__logotype">
@@ -54,7 +41,7 @@
                         {
                             <button type="submit"
                                     class="header-navigation__link"
-                                    data-ai-id="@AnalyticsId("header", "button", "sign-out")">
+                                    analytics-id="header.button.sign-out">
                                 Sign out
                             </button>
                         }
@@ -91,13 +78,13 @@
             <govuk-footer-meta-items>
                 <govuk-footer-meta-item
                     href="https://accessibility-statements.education.gov.uk/statement/12"
-                    data-ai-id="@AnalyticsId("footer", "link", "accessibility-statement")">
+                    analytics-id="footer.link.accessibility-statement">
                     Accessibility statement
                 </govuk-footer-meta-item>
 
                 <govuk-footer-meta-item
                     href="https://www.gov.uk/government/publications/privacy-information-education-providers-workforce-including-teachers/privacy-information-education-providers-workforce-including-teachers"
-                    data-ai-id="@AnalyticsId("footer", "link", "privacy-notice")">
+                    analytics-id="footer.link.privacy-notice">
                     Privacy notice
                 </govuk-footer-meta-item>
             </govuk-footer-meta-items>

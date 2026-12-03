@@ -1,4 +1,5 @@
-﻿@model SchoolAccount.Web.Mvc.Features.Journey.JourneyViewModel
+﻿
+@model SchoolAccount.Web.Mvc.Features.Journey.JourneyViewModel
 @{
     ViewData["Title"] = "Journey";
     ViewData["EnableApplicationInsights"] = true;
@@ -59,7 +60,7 @@
                 href="@Model.CallToAction.Url"
                 rel="noreferrer noopener"
                 target="_blank"
-                data-ai-id="journey.main.button.go-to-collect">
+                analytics-id="main.button.go-to-collect">
                 @Model.CallToAction.Label
                 <span class="govuk-visually-hidden"> opens in new tab</span>
             </govuk-button-link>
@@ -94,7 +95,7 @@
 
             <govuk-details>
                 <govuk-details-summary
-                    data-ai-id="journey.status.details.understand-statuses">
+                    analytics-id="status.details.understand-statuses">
                     What your status means
                 </govuk-details-summary>
                 <govuk-details-text>
@@ -118,7 +119,7 @@
                         class="govuk-link govuk-link--no-visited-state"
                         rel="noreferrer noopener"
                         target="_blank"
-                        data-ai-id="journey.main.link.contact-support">
+                        analytics-id="main.link.contact-support">
                         @Model.SupportService.Description</a>
                     for queries and help.
                 </p>
