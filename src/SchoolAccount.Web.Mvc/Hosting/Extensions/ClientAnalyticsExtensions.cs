@@ -13,7 +13,7 @@ public static class ClientAnalyticsExtensions
         {
             options.Enabled = configuration.GetValue<bool>("ClientAnalytics:Enabled");
 
-            options.ConnectionString = configuration["APPLICATION_INSIGHTS_CONNECTION_STRING"];
+            options.ConnectionString = configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"];
         });
 
         return services;
