@@ -114,6 +114,41 @@ To check what's set:
 dotnet user-secrets list --project src/SchoolAccount.Web.Mvc
 ```
 
+### Client-side Analytics
+
+Client-side analytics uses the Application Insights JavaScript SDK and Click Analytics extension to capture
+page views and user interactions.
+
+To enable client-side analytics locally, configure the following values:
+
+```json
+{
+  "ClientAnalytics": {
+    "Enabled": true
+  },
+  "APPLICATIONINSIGHTS_CONNECTION_STRING": "<APPLICATION-INSIGHTS-CONNECTION-STRING>"
+}
+```
+
+The development connection string is available in the team's Azure Key Vault under
+`app-insights-connection-string`. If you don't have access, ask a team member.
+
+To configure these values using .NET User Secrets, run the following commands from the repository root:
+
+```bash
+dotnet user-secrets set "APPLICATIONINSIGHTS_CONNECTION_STRING" "<APPLICATION-INSIGHTS-CONNECTION-STRING>" --project src/SchoolAccount.Web.Mvc
+dotnet user-secrets set "ClientAnalytics:Enabled" "true" --project src/SchoolAccount.Web.Mvc
+```
+
+Client-side analytics is disabled by default and must be explicitly enabled. Individual pages must also
+opt in to analytics tracking.
+
+If `ClientAnalytics:Enabled` is configured in `launchSettings.json`, ensure the selected launch profile
+does not override the User Secrets value with `false`. Environment variables take precedence over User Secrets.
+
+When disabled, the Application Insights JavaScript SDK and Click Analytics extension are not loaded.
+The JavaScript SDK does not require a separate client secret.
+
 # Build and Test
 
 Use the .NET CLI to build or test the solution.
@@ -327,4 +362,6 @@ will be self-managed; listed below and are located within the solution under a `
 |--------------------------|------------------------|--------|
 | Step By Step Navigation | Thu 3rd Sep 2026        | https://github.com/alphagov/govuk-prototype-kit-step-by-step |
 
-_Support for npm packages may be added in the future._
+_Support for npm packages may be added in the future._a dsas
+
+
