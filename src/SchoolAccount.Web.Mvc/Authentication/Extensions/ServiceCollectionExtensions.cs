@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.Web.Mvc.Authentication.Models;
@@ -13,11 +15,11 @@ public static class ServiceCollectionExtensions
         IConfigurationManager configuration
     )
     {
-        var settings =
-            configuration
-                .GetRequiredSection(AuthenticationSettings.SectionName)
-                .Get<AuthenticationSettings>()
-            ?? throw new ArgumentException("Authentication settings not found in configuration.");
+        services
+            .AddOptions<AuthenticationSettings>()
+            .Bind(configuration.GetRequiredSection(AuthenticationSettings.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddHttpContextAccessor();
 
@@ -28,21 +30,28 @@ public static class ServiceCollectionExtensions
                 options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
             })
             .AddCookie(options => options.AccessDeniedPath = "/error/403")
-            .AddOpenIdConnect(options =>
-            {
-                options.Authority = settings.Authority;
-                options.ClientId = settings.ClientId;
+            .AddOpenIdConnect();
 
-                options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                options.ResponseType = OpenIdConnectResponseType.IdToken;
+        services
+            .AddOptions<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme)
+            .Configure<IOptions<AuthenticationSettings>>(
+                (options, settings) =>
+                {
+                    options.Authority = settings.Value.Authority;
+                    options.ClientId = settings.Value.ClientId;
+                    options.ClientSecret = settings.Value.ClientSecret;
 
-                options.Scope.Add(Organisation);
-                options.Scope.Add(Email);
-                options.SaveTokens = true;
-                options.GetClaimsFromUserInfoEndpoint = true;
+                    options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+                    options.ResponseType = OpenIdConnectResponseType.Code;
 
-                options.MapInboundClaims = false;
-            });
+                    options.Scope.Add(Organisation);
+                    options.Scope.Add(Email);
+                    options.SaveTokens = true;
+                    options.GetClaimsFromUserInfoEndpoint = true;
+
+                    options.MapInboundClaims = false;
+                }
+            );
 
         services.AddScoped<IUserContext, UserContext>();
     }

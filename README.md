@@ -91,14 +91,27 @@ The project requires the following app configuration values to be overridden, id
 ```json
 {
   "OpenIDConnectSettings": {
-    "Authority": "<URL-OF-DSI-OIDC-SERVER>",
-    "ClientId": "<DSI-CLIENT-ID>"
+    "ClientSecret": "<DSI-CLIENT-SECRET>"
   },
   "AcademiesApiClient": {
-    "BaseUrl": "<URL-OF-ACADEMIES-API>",
     "ApiKey": "<ACADEMIES-API-KEY>"
   }
 }
+```
+
+The development values are in the team's Azure Key Vault. If you don't have access, ask a team member.
+
+To set them with the .NET CLI, run these from the repository root:
+
+```bash
+dotnet user-secrets set "OpenIDConnectSettings:ClientSecret" "<DSI-CLIENT-SECRET>" --project src/SchoolAccount.Web.Mvc
+dotnet user-secrets set "AcademiesApiClient:ApiKey" "<ACADEMIES-API-KEY>" --project src/SchoolAccount.Web.Mvc
+```
+
+To check what's set:
+
+```bash
+dotnet user-secrets list --project src/SchoolAccount.Web.Mvc
 ```
 
 # Build and Test
