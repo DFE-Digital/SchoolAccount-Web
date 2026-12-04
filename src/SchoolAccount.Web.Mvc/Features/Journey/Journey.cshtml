@@ -3,15 +3,7 @@
     ViewData["Title"] = "Journey";
     ViewData["EnableApplicationInsights"] = true;
     ViewData["AnalyticsPage"] = "journey";
-
-    var organisation = Model.Organisation;
-
-    var organisationId = organisation.Ukprn;
-
-    ViewData["AnalyticsOrganisationId"] = organisationId;
-    ViewData["AnalyticsOrganisationType"] = "UKPRN";
-    ViewData["AnalyticsOrganisationCategory"] =
-        organisation.Category.Id;
+    ViewData["AnalyticsOrganisation"] = Model.Analytics;
 }
 
 @if (Model.IsCensusClosed)
@@ -87,7 +79,7 @@
             <h2 class="govuk-heading-m">About your status</h2>
 
             @if (Model.StatusesUnavailable)
-            { 
+            {
                 <p class="govuk-body">Statuses are currently unavailable. When we can display status information, you can see what they mean below.</p>
             }
 

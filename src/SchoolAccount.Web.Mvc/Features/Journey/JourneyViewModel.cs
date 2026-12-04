@@ -1,4 +1,5 @@
 using SchoolAccount.SharedKernel.Authentication;
+using SchoolAccount.Web.Mvc.Features.Shared.Analytics;
 using SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
 using static SchoolAccount.Web.Mvc.Helpers.StatusFormatter;
@@ -8,6 +9,8 @@ namespace SchoolAccount.Web.Mvc.Features.Journey;
 public sealed class JourneyViewModel
 {
     public Organisation Organisation { get; init; }
+
+    public OrganisationAnalyticsViewModel Analytics => new(Organisation);
 
     public string Title { get; init; }
 
@@ -55,6 +58,7 @@ public sealed class JourneyViewModel
 public sealed class ImportantDate
 {
     public string Label { get; init; }
+
     public string FormattedDate { get; init; }
 }
 
@@ -68,7 +72,9 @@ public sealed class UnderstandStatus
 public sealed class SupportService
 {
     public required string Title { get; init; }
+
     public required string Description { get; init; }
+
     public required Uri Url { get; init; }
 }
 
