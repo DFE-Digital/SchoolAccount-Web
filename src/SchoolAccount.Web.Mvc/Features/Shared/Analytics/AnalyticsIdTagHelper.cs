@@ -36,20 +36,37 @@ public sealed class AnalyticsIdTagHelper : TagHelper
     [HtmlAttributeNotBound]
     public ViewContext ViewContext { get; set; } = null!;
 
-    public override void Process(TagHelperContext context, TagHelperOutput output)
+    /// <summary>
+    /// The page-prefixed ID for <paramref name="id"/>, or null when the page has not turned
+    /// analytics on. Use it directly where a GOV.UK tag helper only reads attributes written in
+    /// the markup, such as <c>link-data-ai-id</c> on <c>govuk-footer-meta-item</c>.
+    /// </summary>
+    public static string? For(ViewDataDictionary viewData, string? id)
     {
-        var analyticsPage = ViewContext.ViewData["AnalyticsPage"]?.ToString();
-        var analyticsEnabled = ViewContext.ViewData["EnableApplicationInsights"] is true;
+        var analyticsPage = viewData["AnalyticsPage"]?.ToString();
+        var analyticsEnabled = viewData["EnableApplicationInsights"] is true;
 
         if (
             !analyticsEnabled
             || string.IsNullOrWhiteSpace(analyticsPage)
-            || string.IsNullOrWhiteSpace(Id)
+            || string.IsNullOrWhiteSpace(id)
         )
+        {
+            return null;
+        }
+
+        return $"{analyticsPage}.{id}";
+    }
+
+    public override void Process(TagHelperContext context, TagHelperOutput output)
+    {
+        var analyticsId = For(ViewContext.ViewData, Id);
+
+        if (analyticsId is null)
         {
             return;
         }
 
-        output.Attributes.SetAttribute(OutputAttribute, $"{analyticsPage}.{Id}");
+        output.Attributes.SetAttribute(OutputAttribute, analyticsId);
     }
 }

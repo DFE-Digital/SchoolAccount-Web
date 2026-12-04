@@ -1,5 +1,6 @@
 ﻿@using GovUk.Frontend.AspNetCore
 @using SchoolAccount.Web.Mvc.Features.Header
+@using SchoolAccount.Web.Mvc.Features.Shared.Analytics
 @using SchoolAccount.Web.Mvc.Infrastructure
 @inject IHeaderContentProvider HeaderContentProvider
 
@@ -78,15 +79,13 @@
             <govuk-footer-meta-items>
                 <govuk-footer-meta-item
                     href="https://accessibility-statements.education.gov.uk/statement/12"
-                    analytics-id="footer.link.accessibility-statement"
-                    analytics-id-attribute="link-data-ai-id">
+                    link-data-ai-id="@AnalyticsIdTagHelper.For(ViewData, "footer.link.accessibility-statement")">
                     Accessibility statement
                 </govuk-footer-meta-item>
 
                 <govuk-footer-meta-item
                     href="https://www.gov.uk/government/publications/privacy-information-education-providers-workforce-including-teachers/privacy-information-education-providers-workforce-including-teachers"
-                    analytics-id="footer.link.privacy-notice"
-                    analytics-id-attribute="link-data-ai-id">
+                    link-data-ai-id="@AnalyticsIdTagHelper.For(ViewData, "footer.link.privacy-notice")">
                     Privacy notice
                 </govuk-footer-meta-item>
             </govuk-footer-meta-items>
