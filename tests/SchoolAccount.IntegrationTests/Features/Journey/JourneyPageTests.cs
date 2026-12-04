@@ -945,4 +945,30 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
                 status => status["Queries"].ShouldBe("2")
             );
     }
+
+    [Fact]
+    public async Task Give_feedback_button_carries_its_analytics_id()
+    {
+        // Arrange
+        _getCensusJourneyHandler
+            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AGetCensusJourneyResponse().AsSuccess());
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+
+        var giveFeedbackButton = journeyPage.GetElementContainingText("button", "Give feedback");
+
+        giveFeedbackButton.ShouldNotBeNull();
+        giveFeedbackButton
+            .GetAttribute("data-ai-id")
+            .ShouldBe("journey.feedback.button.give-feedback");
+    }
 }
