@@ -1,7 +1,11 @@
 ﻿@model SchoolAccount.Web.Mvc.Features.Journey.JourneyViewModel
 @{
     ViewData["Title"] = "Journey";
+    ViewData["EnableApplicationInsights"] = true;
+    ViewData["AnalyticsPage"] = "journey";
+    ViewData["AnalyticsOrganisation"] = Model.Analytics;
 }
+
 @if (Model.IsCensusClosed)
 {
     <div class="govuk-grid-row">
@@ -10,6 +14,7 @@
         </div>
     </div>
 }
+
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
         <span class="govuk-caption-xl census-title">@Model.Caption</span>
@@ -29,8 +34,9 @@
 
         @if (Model.MatView)
         {
-            <partial name="~/Features/Shared/MultipleSchoolsStatusTable/MultipleSchoolsStatusTable.cshtml"
-                     model="@Model.MatSchoolsStatuses"/>
+            <partial
+                name="~/Features/Shared/MultipleSchoolsStatusTable/MultipleSchoolsStatusTable.cshtml"
+                model="@Model.MatSchoolsStatuses"/>
         }
 
         @if (Model.TryGetSteps(out var steps))
@@ -44,7 +50,8 @@
             <govuk-button-link
                 href="@Model.CallToAction.Url"
                 rel="noreferrer noopener"
-                target="_blank">
+                target="_blank"
+                analytics-id="main.button.go-to-collect">
                 @Model.CallToAction.Label
                 <span class="govuk-visually-hidden"> opens in new tab</span>
             </govuk-button-link>
@@ -69,13 +76,18 @@
         @if (Model.DisplayUnderstandStatuses)
         {
             <h2 class="govuk-heading-m">About your status</h2>
+
             @if (Model.StatusesUnavailable)
             {
                 <p class="govuk-body">Statuses are currently unavailable. When we can display status information, you can see what they mean below.</p>
             }
-            <p class="govuk-body">Statuses are updated overnight. You will be emailed when the status changes.</p>
+
+            <p class="govuk-body">
+                Statuses are updated overnight. You will be emailed when the status changes.
+            </p>
+
             <govuk-details>
-                <govuk-details-summary>
+                <govuk-details-summary analytics-id="status.details.understand-statuses">
                     What your status means
                 </govuk-details-summary>
                 <govuk-details-text>
@@ -88,6 +100,7 @@
                 </govuk-details-text>
             </govuk-details>
         }
+
         @if (!Model.IsCensusClosed)
         {
             <div class="feedback-banner govuk-!-margin-top-0 govuk-!-margin-bottom-6">
@@ -98,9 +111,8 @@
                         class="govuk-link govuk-link--no-visited-state"
                         rel="noreferrer noopener"
                         target="_blank"
-                    >
-                        @Model.SupportService.Description</a
-                    >
+                        analytics-id="main.link.contact-support">
+                        @Model.SupportService.Description</a>
                     for queries and help.
                 </p>
             </div>
