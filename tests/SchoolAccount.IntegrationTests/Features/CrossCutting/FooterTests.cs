@@ -98,4 +98,31 @@ public class FooterTests : IClassFixture<SchoolAccountWebApplicationFactory<Prog
             "https://www.gov.uk/government/publications/privacy-information-education-providers-workforce-including-teachers/privacy-information-education-providers-workforce-including-teachers"
         );
     }
+
+    [Theory]
+    [InlineData("Accessibility statement", "journey.footer.link.accessibility-statement")]
+    [InlineData("Privacy notice", "journey.footer.link.privacy-notice")]
+    public async Task Footer_link_carries_its_analytics_id_on_the_page_that_turns_analytics_on(
+        string linkText,
+        string expectedAnalyticsId
+    )
+    {
+        // Arrange
+        _getCensusJourneyHandler
+            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AGetCensusJourneyResponse().AsSuccess());
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+
+        var page = await AngleSharpPage.FromResponseAsync<CommonPage>(response, _cancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+
+        var footerLink = page.GetElementContainingText(".govuk-footer__link", linkText);
+
+        footerLink.ShouldNotBeNull();
+        footerLink.GetAttribute("data-ai-id").ShouldBe(expectedAnalyticsId);
+    }
 }
