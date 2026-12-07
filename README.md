@@ -362,6 +362,4 @@ will be self-managed; listed below and are located within the solution under a `
 |--------------------------|------------------------|--------|
 | Step By Step Navigation | Thu 3rd Sep 2026        | https://github.com/alphagov/govuk-prototype-kit-step-by-step |
 
-_Support for npm packages may be added in the future._a dsas
-
-
+_Support for npm packages may be added in the future._
