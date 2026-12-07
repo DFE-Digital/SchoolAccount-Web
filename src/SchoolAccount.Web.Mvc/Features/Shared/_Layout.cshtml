@@ -54,8 +54,7 @@
 }
 
 @section GovUkServiceNavigation {
-    <govuk-service-navigation service-name="School Account"
-                              service-url="/">
+    <govuk-service-navigation service-name="School Account" service-url="/">
         <govuk-service-navigation-nav>
         </govuk-service-navigation-nav>
     </govuk-service-navigation>
@@ -66,8 +65,7 @@
 @RenderBody()
 
 @section GovUkFooter {
-    @if (User.Identity?.IsAuthenticated is true &&
-         ViewData["HideFeedbackFooter"] is not true)
+    @if (User.Identity?.IsAuthenticated is true && ViewData["HideFeedbackFooter"] is not true)
     {
         <feature name="@FeatureFlags.FeedbackFooter">
             <partial name="~/Features/Feedback/_Feedback.cshtml"/>
@@ -80,14 +78,12 @@
                 <govuk-footer-meta-item
                     href="https://accessibility-statements.education.gov.uk/statement/12"
                     link-data-ai-id="@AnalyticsIdTagHelper.For(ViewData, "footer.link.accessibility-statement")">
-
                     Accessibility statement
                 </govuk-footer-meta-item>
 
                 <govuk-footer-meta-item
                     href="https://www.gov.uk/government/publications/privacy-information-education-providers-workforce-including-teachers/privacy-information-education-providers-workforce-including-teachers"
                     link-data-ai-id="@AnalyticsIdTagHelper.For(ViewData, "footer.link.privacy-notice")">
-
                     Privacy notice
                 </govuk-footer-meta-item>
             </govuk-footer-meta-items>

@@ -12,17 +12,13 @@
 
     var connectionString = analytics.ConnectionString;
 
-    var analyticsPage =
-        ViewData["AnalyticsPage"]?.ToString();
+    var analyticsPage = ViewData["AnalyticsPage"]?.ToString();
 
     var analyticsUserId = UserContext.Id;
 
-    var organisation =
-        ViewData["AnalyticsOrganisation"] as OrganisationAnalyticsViewModel;
+    var organisation = ViewData["AnalyticsOrganisation"] as OrganisationAnalyticsViewModel;
 
-    var analyticsEnabled =
-        analytics.IsConfigured &&
-        !string.IsNullOrWhiteSpace(analyticsPage);
+    var analyticsEnabled = analytics.IsConfigured && !string.IsNullOrWhiteSpace(analyticsPage);
 }
 
 @if (analyticsEnabled)
@@ -37,8 +33,7 @@
 
     <script>
         (() => {
-            const clickPlugin =
-                new Microsoft.ApplicationInsights.ClickAnalyticsPlugin();
+            const clickPlugin = new Microsoft.ApplicationInsights.ClickAnalyticsPlugin();
 
             const config = {
                 connectionString: @Html.Raw(JsonSerializer.Serialize(connectionString)),
@@ -56,18 +51,13 @@
                 }
             };
 
-            const appInsights =
-                new Microsoft.ApplicationInsights.ApplicationInsights({
-                    config
-                });
+            const appInsights = new Microsoft.ApplicationInsights.ApplicationInsights({ config });
 
             appInsights.loadAppInsights();
 
-            const analyticsPage =
-                @Html.Raw(JsonSerializer.Serialize(analyticsPage));
+            const analyticsPage = @Html.Raw(JsonSerializer.Serialize(analyticsPage));
 
-            const userId =
-                @Html.Raw(JsonSerializer.Serialize(analyticsUserId));
+            const userId = @Html.Raw(JsonSerializer.Serialize(analyticsUserId));
 
             const organisation =
                 @Html.Raw(JsonSerializer.Serialize(organisation, new JsonSerializerOptions
@@ -109,10 +99,7 @@
                 );
             }
 
-            appInsights.trackPageView({
-                name: analyticsPage,
-                uri: window.location.href
-            });
+            appInsights.trackPageView({ name: analyticsPage, uri: window.location.href });
 
             const statusSummary = document.querySelector(
                 `[data-ai-id="${analyticsPage}.status.details.understand-statuses"]`
@@ -125,9 +112,7 @@
                     appInsights.trackEvent({
                         name: `${analyticsPage}.status.details.understand-statuses`,
                         properties: {
-                            action: statusDetails.open
-                                ? "expanded"
-                                : "collapsed"
+                            action: statusDetails.open ? "expanded" : "collapsed"
                         }
                     });
                 });
@@ -144,8 +129,7 @@
 
                 const viewportHeight = window.innerHeight;
 
-                const scrollableHeight =
-                    documentHeight - viewportHeight;
+                const scrollableHeight = documentHeight - viewportHeight;
 
                 if (scrollableHeight <= 0) {
                     return;
@@ -153,16 +137,11 @@
 
                 const scrollDepth = Math.min(
                     100,
-                    Math.floor(
-                        (window.scrollY / scrollableHeight) * 100
-                    )
+                    Math.floor((window.scrollY / scrollableHeight) * 100)
                 );
 
                 for (const milestone of scrollMilestones) {
-                    if (
-                        scrollDepth >= milestone &&
-                        !trackedMilestones.has(milestone)
-                    ) {
+                    if (scrollDepth >= milestone && !trackedMilestones.has(milestone)) {
                         trackedMilestones.add(milestone);
 
                         appInsights.trackEvent({
@@ -176,9 +155,7 @@
                 }
             }
 
-            window.addEventListener("scroll", trackScrollDepth, {
-                passive: true
-            });
+            window.addEventListener("scroll", trackScrollDepth, { passive: true });
 
             window.appInsights = appInsights;
         })();

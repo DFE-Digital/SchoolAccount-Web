@@ -42,8 +42,7 @@
         @if (Model.TryGetSteps(out var steps))
         {
             <h2 class="govuk-heading-m">Step by step</h2>
-            <partial name="~/Features/Shared/StepByStep/StepByStep.cshtml"
-                     model="@steps"/>
+            <partial name="~/Features/Shared/StepByStep/StepByStep.cshtml" model="@steps"/>
         }
 
         @if (Model is { MatView: false, IsCensusClosed: false })
@@ -83,12 +82,12 @@
                 <p class="govuk-body">Statuses are currently unavailable. When we can display status information, you can see what they mean below.</p>
             }
 
-            <p class="govuk-body">Statuses are updated overnight. You will be emailed when the
-                status changes.</p>
+            <p class="govuk-body">
+                Statuses are updated overnight. You will be emailed when the status changes.
+            </p>
 
             <govuk-details>
-                <govuk-details-summary
-                    analytics-id="status.details.understand-statuses">
+                <govuk-details-summary analytics-id="status.details.understand-statuses">
                     What your status means
                 </govuk-details-summary>
                 <govuk-details-text>

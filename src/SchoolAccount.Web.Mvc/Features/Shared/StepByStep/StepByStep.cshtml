@@ -67,9 +67,7 @@
 
 <script type="text/javascript">
     function initialiseStepByStep() {
-        const $element = document.querySelector(
-            '#@Model.DetermineWrapperIdentifier()'
-        );
+        const $element = document.querySelector('#@Model.DetermineWrapperIdentifier()');
 
         if (!$element) {
             return;
@@ -86,9 +84,7 @@
             }
         });
 
-        const toggleAllButton = $element.querySelector(
-            ".js-step-controls-button"
-        );
+        const toggleAllButton = $element.querySelector(".js-step-controls-button");
 
         const toggleAllAnalyticsId = $element
             .querySelector(".app-step-nav__steps")
@@ -101,10 +97,7 @@
 
     (function () {
         if (document.readyState === 'loading') {
-            document.addEventListener(
-                'DOMContentLoaded',
-                initialiseStepByStep
-            );
+            document.addEventListener('DOMContentLoaded', initialiseStepByStep);
         } else {
             initialiseStepByStep();
         }

@@ -4,10 +4,7 @@
     var errors = TempData["ErrorSummary"] as IDictionary<string, string>
                  ?? new Dictionary<string, string>();
 
-    var messageError = errors.TryGetValue(
-        nameof(FeedbackForm.FeedbackMessage),
-        out var error
-    )
+    var messageError = errors.TryGetValue(nameof(FeedbackForm.FeedbackMessage), out var error)
         ? error
         : null;
 }
@@ -79,10 +76,7 @@
                         {
                             <p id="FeedbackMessage-error"
                                class="govuk-error-message">
-                                <span class="govuk-visually-hidden">
-                                    Error:
-                                </span>
-                                @messageError
+                                <span class="govuk-visually-hidden">Error:</span> @messageError
                             </p>
                         }
 
