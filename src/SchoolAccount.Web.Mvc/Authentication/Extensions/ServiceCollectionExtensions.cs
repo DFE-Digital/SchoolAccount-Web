@@ -30,29 +30,51 @@ public static class ServiceCollectionExtensions
                 options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
             })
             .AddCookie(options => options.AccessDeniedPath = "/error/403")
-            .AddOpenIdConnect();
+            .AddOpenIdConnect(DsiAuthenticationSchemes.CodeFlow, _ => { })
+            .AddOpenIdConnect(DsiAuthenticationSchemes.IdTokenFlow, _ => { });
 
         services
-            .AddOptions<OpenIdConnectOptions>(OpenIdConnectDefaults.AuthenticationScheme)
+            .AddOptions<OpenIdConnectOptions>(DsiAuthenticationSchemes.CodeFlow)
             .Configure<IOptions<AuthenticationSettings>>(
                 (options, settings) =>
                 {
-                    options.Authority = settings.Value.Authority;
+                    ConfigureSharedOptions(options, settings.Value);
+
                     options.ClientId = settings.Value.ClientId;
                     options.ClientSecret = settings.Value.ClientSecret;
-
-                    options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
                     options.ResponseType = OpenIdConnectResponseType.Code;
+                }
+            );
 
-                    options.Scope.Add(Organisation);
-                    options.Scope.Add(Email);
-                    options.SaveTokens = true;
-                    options.GetClaimsFromUserInfoEndpoint = true;
+        services
+            .AddOptions<OpenIdConnectOptions>(DsiAuthenticationSchemes.IdTokenFlow)
+            .Configure<IOptions<AuthenticationSettings>>(
+                (options, settings) =>
+                {
+                    ConfigureSharedOptions(options, settings.Value);
 
-                    options.MapInboundClaims = false;
+                    options.ClientId = settings.Value.LegacyClientId;
+                    options.ResponseType = OpenIdConnectResponseType.IdToken;
                 }
             );
 
         services.AddScoped<IUserContext, UserContext>();
+    }
+
+    private static void ConfigureSharedOptions(
+        OpenIdConnectOptions options,
+        AuthenticationSettings settings
+    )
+    {
+        options.Authority = settings.Authority;
+        options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.SkipUnrecognizedRequests = true;
+
+        options.Scope.Add(Organisation);
+        options.Scope.Add(Email);
+        options.SaveTokens = true;
+        options.GetClaimsFromUserInfoEndpoint = true;
+
+        options.MapInboundClaims = false;
     }
 }
