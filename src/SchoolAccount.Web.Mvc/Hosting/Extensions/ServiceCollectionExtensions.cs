@@ -92,10 +92,9 @@ public static class ServiceCollectionExtensions
         IConfiguration configuration
     )
     {
-        var settings =
-            configuration
-                .GetSection(DataProtectionSettings.SectionName)
-                .Get<DataProtectionSettings>()
+        var settings = configuration
+            .GetSection(DataProtectionSettings.SectionName)
+            .Get<DataProtectionSettings>()
             ?? new DataProtectionSettings();
 
         if (!settings.IsConfigured)
