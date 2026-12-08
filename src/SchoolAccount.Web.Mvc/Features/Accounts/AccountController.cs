@@ -1,17 +1,20 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.FeatureManagement;
 using SchoolAccount.SharedKernel;
+using SchoolAccount.Web.Mvc.Authentication;
+using SchoolAccount.Web.Mvc.Infrastructure;
 
 namespace SchoolAccount.Web.Mvc.Features.Accounts;
 
 [AllowAnonymous]
-public class AccountController(IUserContext userContext) : Controller
+public class AccountController(IUserContext userContext, IFeatureManager featureManager)
+    : Controller
 {
     [HttpGet]
-    public IActionResult Login(Uri? returnUrl = null)
+    public async Task<IActionResult> Login(Uri? returnUrl = null)
     {
         var defaultRedirect = Url.Action("Journey", "Journey");
 
@@ -30,13 +33,13 @@ public class AccountController(IUserContext userContext) : Controller
 
         return Challenge(
             new AuthenticationProperties { RedirectUri = returnUrl.ToString() },
-            OpenIdConnectDefaults.AuthenticationScheme
+            await GetDsiSchemeAsync()
         );
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Logout()
+    public async Task<IActionResult> Logout()
     {
         if (!userContext.IsAuthenticated)
         {
@@ -46,7 +49,7 @@ public class AccountController(IUserContext userContext) : Controller
         HttpContext.Session.Clear();
 
         return base.SignOut(
-            OpenIdConnectDefaults.AuthenticationScheme,
+            await GetDsiSchemeAsync(),
             CookieAuthenticationDefaults.AuthenticationScheme
         );
     }
@@ -57,5 +60,12 @@ public class AccountController(IUserContext userContext) : Controller
         HttpContext.Session.Clear();
 
         return RedirectToAction("Start", "Start");
+    }
+
+    private async Task<string> GetDsiSchemeAsync()
+    {
+        return await featureManager.IsEnabledAsync(FeatureFlags.DsiAuthorizationCodeFlow)
+            ? DsiAuthenticationSchemes.CodeFlow
+            : DsiAuthenticationSchemes.IdTokenFlow;
     }
 }
