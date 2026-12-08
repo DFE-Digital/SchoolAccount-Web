@@ -1,3 +1,4 @@
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.Application.Features.Collect.CensusStatuses;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
 using SchoolAccount.SharedKernel.Authentication;
@@ -9,13 +10,15 @@ public static class GetCensusJourneyMapper
 {
     public static GetCensusJourneyResponse CreateGetCensusJourneyResponse(
         GetCensusJourneyContentResponse censusJourneyContentResult,
-        List<GetCensusStatusesResponse> censusStatusesResult
+        List<GetCensusStatusesResponse> censusStatusesResult,
+        GetActionResponse actionResult
     )
     {
         return new GetCensusJourneyResponse
         {
             Content = censusJourneyContentResult,
             SchoolStatuses = censusStatusesResult,
+            Action = actionResult,
         };
     }
 
