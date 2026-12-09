@@ -10,15 +10,13 @@ public static class GetCensusJourneyMapper
 {
     public static GetCensusJourneyResponse CreateGetCensusJourneyResponse(
         GetCensusJourneyContentResponse censusJourneyContentResult,
-        List<GetCensusStatusesResponse> censusStatusesResult,
-        GetActionResponse actionResult
+        List<GetCensusStatusesResponse> censusStatusesResult
     )
     {
         return new GetCensusJourneyResponse
         {
             Content = censusJourneyContentResult,
             SchoolStatuses = censusStatusesResult,
-            Action = actionResult,
         };
     }
 

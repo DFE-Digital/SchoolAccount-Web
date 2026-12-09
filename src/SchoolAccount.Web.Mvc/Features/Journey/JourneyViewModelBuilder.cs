@@ -1,6 +1,4 @@
-using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
-using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
 using SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
@@ -78,11 +76,7 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
                         .ToList(),
                 }
                 : null,
-            IsCensusClosed =
-                GetCurrentPhaseState(
-                    getCensusJourneyResponse.Action.Timeline,
-                    timeProvider.GetUtcNow()
-                ) == PhaseState.Close,
+            IsCensusClosed = isCensusClosed,
         };
     }
 
@@ -92,9 +86,4 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
             ? _dateFormatter.ToDayMonthNameAndYear(updatedAt)
             : _dateFormatter.ToDaysAgo(updatedAt, _oneDayLag);
     }
-
-    private static PhaseState? GetCurrentPhaseState(
-        IReadOnlyCollection<GetActionResponsePhase> phases,
-        DateTimeOffset now
-    ) => phases.Where(p => p.DateFrom <= now).MaxBy(p => p.DateFrom)?.State;
 }

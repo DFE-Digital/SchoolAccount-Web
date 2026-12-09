@@ -22,6 +22,8 @@ public static class GetActionMapper
                     DateFrom = phase.DateFrom,
                 })
                 .ToList(),
+            GuidanceUrl = response.GuidanceUrl,
+            CurrentState = response.CurrentState,
         };
     }
 }

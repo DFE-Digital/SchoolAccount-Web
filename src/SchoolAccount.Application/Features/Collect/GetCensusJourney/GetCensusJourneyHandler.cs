@@ -33,15 +33,9 @@ public class GetCensusJourneyHandler(
             cancellationToken
         );
 
-        var actionResult = await collectApiClient.GetAction(
-            "SchoolCensus2025_Spring",
-            cancellationToken
-        );
-
         var getCensusJourney = CreateGetCensusJourneyResponse(
             censusJourneyContentResult.Value,
-            censusStatusesResult.Value,
-            actionResult.Value
+            censusStatusesResult.Value
         );
 
         return await Task.FromResult(getCensusJourney);

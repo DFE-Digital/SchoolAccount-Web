@@ -7,6 +7,10 @@ public class GetActionApiResponse
     public string ActionName { get; init; }
 
     public IReadOnlyCollection<GetActionApiResponsePhase> Timeline { get; init; }
+
+    public Uri? GuidanceUrl { get; init; }
+
+    public PhaseState CurrentState { get; init; }
 }
 
 public class GetActionApiResponsePhase

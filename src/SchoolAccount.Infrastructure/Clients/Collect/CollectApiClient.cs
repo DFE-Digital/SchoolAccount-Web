@@ -100,7 +100,7 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
 
         var actionEndpoint = ActionEndpoint(actionId);
 
-        using var response = await httpClient.GetFromJsonAsync(
+        using var response = await httpClient.PostAsJsonAsync(
             actionEndpoint,
             request,
             cancellationToken
