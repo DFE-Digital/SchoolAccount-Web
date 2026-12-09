@@ -49,10 +49,7 @@ public class GetCensusJourneyHandlerTests
     public async Task Academies_api_is_not_called_when_the_organisation_ukprn_is_null()
     {
         // Arrange
-        var query = _matQuery with
-        {
-            Organisation = _matQuery.Organisation with { Ukprn = null },
-        };
+        var query = _matQuery with { Organisation = _matQuery.Organisation with { Ukprn = null } };
 
         var handler = CreateHandler();
 

@@ -96,10 +96,8 @@ public class AnalyticsIdTagHelperTests
             "test"
         );
 
-        var output = new TagHelperOutput(
-            "a",
-            new TagHelperAttributeList(),
-            (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
+        var output = new TagHelperOutput("a", new TagHelperAttributeList(), (_, _) =>
+            Task.FromResult<TagHelperContent>(new DefaultTagHelperContent())
         );
 
         tagHelper.Process(context, output);
