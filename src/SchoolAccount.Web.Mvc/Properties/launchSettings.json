@@ -9,7 +9,8 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "OTEL_SERVICE_NAME": "schoolaccount-web",
-        "OTEL_RESOURCE_ATTRIBUTES": "service.instance.id=local"
+        "OTEL_RESOURCE_ATTRIBUTES": "service.instance.id=local",
+        "ClientAnalytics__Enabled": "true"
       }
     }
   }

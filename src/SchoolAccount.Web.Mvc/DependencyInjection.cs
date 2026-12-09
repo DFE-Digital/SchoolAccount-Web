@@ -20,6 +20,7 @@ public static class DependencyInjection
     {
         services.AddConfiguredDataProtection(configuration);
         services.AddConfiguredOpenTelemetry(configuration, env);
+        services.AddConfiguredClientAnalytics(configuration);
         services.AddSession();
         services.AddDsiAuthentication(configuration);
         services.AddOrganisationClaimPolicy();

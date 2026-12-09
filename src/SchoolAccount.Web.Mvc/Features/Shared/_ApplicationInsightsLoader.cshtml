@@ -1,0 +1,163 @@
+@using System.Text.Json
+@using Microsoft.Extensions.Options
+@using SchoolAccount.SharedKernel
+@using SchoolAccount.Web.Mvc.Hosting.Options
+@using SchoolAccount.Web.Mvc.Features.Shared.Analytics
+
+@inject IOptions<ClientAnalyticsOptions> ClientAnalytics
+@inject IUserContext UserContext
+
+@{
+    var analytics = ClientAnalytics.Value;
+
+    var connectionString = analytics.ConnectionString;
+
+    var analyticsPage = ViewData["AnalyticsPage"]?.ToString();
+
+    var analyticsUserId = UserContext.Id;
+
+    var organisation = ViewData["AnalyticsOrganisation"] as OrganisationAnalyticsViewModel;
+
+    var analyticsEnabled = analytics.IsConfigured && !string.IsNullOrWhiteSpace(analyticsPage);
+}
+
+@if (analyticsEnabled)
+{
+    <script src="https://js.monitor.azure.com/scripts/b/ai.3.4.6.gbl.min.js"
+            integrity="sha384-hPp2Cmj5jzJiuEtZaNjG3Ie2mIyaxtb8YlHHgtmPH8FvH1VfbgXnUY9paSebwmjj"
+            crossorigin="anonymous"></script>
+
+    <script src="https://js.monitor.azure.com/scripts/b/ext/ai.clck.3.4.6.gbl.min.js"
+            integrity="sha384-YfUxz8hBTtgDyIT1ayokoIyHGfH1i4uanOfed0CO/Jg5KJyszyhuN1QhaujPVo+2"
+            crossorigin="anonymous"></script>
+
+    <script>
+        (() => {
+            const clickPlugin = new Microsoft.ApplicationInsights.ClickAnalyticsPlugin();
+
+            const config = {
+                connectionString: @Html.Raw(JsonSerializer.Serialize(connectionString)),
+                enableAutoRouteTracking: false,
+                extensions: [clickPlugin],
+                extensionConfig: {
+                    [clickPlugin.identifier]: {
+                        autoCapture: true,
+                        dropInvalidEvents: true,
+                        dataTags: {
+                            customDataPrefix: "data-ai-",
+                            useDefaultContentNameOrId: false
+                        }
+                    }
+                }
+            };
+
+            const appInsights = new Microsoft.ApplicationInsights.ApplicationInsights({ config });
+
+            appInsights.loadAppInsights();
+
+            const analyticsPage = @Html.Raw(JsonSerializer.Serialize(analyticsPage));
+
+            const userId = @Html.Raw(JsonSerializer.Serialize(analyticsUserId));
+
+            const organisation =
+                @Html.Raw(JsonSerializer.Serialize(organisation, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                }));
+
+            appInsights.addTelemetryInitializer(envelope => {
+                if (!envelope.baseData) {
+                    envelope.baseData = {};
+                }
+
+                if (!envelope.baseData.properties) {
+                    envelope.baseData.properties = {};
+                }
+
+                const properties = envelope.baseData.properties;
+
+                properties.analyticsPage = analyticsPage;
+
+                if (organisation?.ukprn) {
+                    properties.ukprn = organisation.ukprn;
+                }
+
+                if (organisation?.laestab) {
+                    properties.laestab = organisation.laestab;
+                }
+
+                if (organisation?.category) {
+                    properties.organisationCategory = organisation.category;
+                }
+            });
+
+            if (userId) {
+                appInsights.setAuthenticatedUserContext(
+                    userId,
+                    organisation?.organisationId ?? undefined,
+                    false
+                );
+            }
+
+            appInsights.trackPageView({ name: analyticsPage, uri: window.location.href });
+
+            const statusSummary = document.querySelector(
+                `[data-ai-id="${analyticsPage}.status.details.understand-statuses"]`
+            );
+
+            const statusDetails = statusSummary?.closest("details");
+
+            if (statusDetails) {
+                statusDetails.addEventListener("toggle", () => {
+                    appInsights.trackEvent({
+                        name: `${analyticsPage}.status.details.understand-statuses`,
+                        properties: {
+                            action: statusDetails.open ? "expanded" : "collapsed"
+                        }
+                    });
+                });
+            }
+
+            const scrollMilestones = [25, 50, 75, 100];
+            const trackedMilestones = new Set();
+
+            function trackScrollDepth() {
+                const documentHeight = Math.max(
+                    document.body.scrollHeight,
+                    document.documentElement.scrollHeight
+                );
+
+                const viewportHeight = window.innerHeight;
+
+                const scrollableHeight = documentHeight - viewportHeight;
+
+                if (scrollableHeight <= 0) {
+                    return;
+                }
+
+                const scrollDepth = Math.min(
+                    100,
+                    Math.floor((window.scrollY / scrollableHeight) * 100)
+                );
+
+                for (const milestone of scrollMilestones) {
+                    if (scrollDepth >= milestone && !trackedMilestones.has(milestone)) {
+                        trackedMilestones.add(milestone);
+
+                        appInsights.trackEvent({
+                            name: `${analyticsPage}.main.page.scroll-depth`,
+                            properties: {
+                                scrollDepth: milestone,
+                                pageName: analyticsPage
+                            }
+                        });
+                    }
+                }
+            }
+
+            window.addEventListener("scroll", trackScrollDepth, { passive: true });
+
+            window.appInsights = appInsights;
+        })();
+    </script>
+}
