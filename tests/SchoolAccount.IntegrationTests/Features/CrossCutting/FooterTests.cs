@@ -15,11 +15,13 @@ namespace SchoolAccount.IntegrationTests.Features.CrossCutting;
 public class FooterTests : IClassFixture<SchoolAccountWebApplicationFactory<Program>>
 {
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
+    private readonly SchoolAccountWebApplicationFactory<Program> _factory;
     private readonly HttpClient _client;
     private readonly CensusJourneyHandler _getCensusJourneyHandler = Stub.CensusJourneyHandler();
 
     public FooterTests(SchoolAccountWebApplicationFactory<Program> factory)
     {
+        _factory = factory;
         _client = factory.CreateAuthorisedClient(services =>
             services.StubQueryHandler(_getCensusJourneyHandler)
         );
@@ -27,7 +29,6 @@ public class FooterTests : IClassFixture<SchoolAccountWebApplicationFactory<Prog
 
     [Theory]
     [InlineData(JourneyUrl)]
-    [InlineData(StartUrl)]
     public async Task Footer_is_displayed_on_pages_across_the_service(string pageUrl)
     {
         // Arrange
@@ -37,6 +38,22 @@ public class FooterTests : IClassFixture<SchoolAccountWebApplicationFactory<Prog
 
         // Act
         var response = await _client.GetAsync(pageUrl, _cancellationToken);
+
+        var page = await AngleSharpPage.FromResponseAsync<CommonPage>(response, _cancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        page.GetFooter().ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Footer_is_displayed_on_the_start_page()
+    {
+        // Arrange
+        var client = _factory.CreateUnauthenticatedClient();
+
+        // Act
+        var response = await client.GetAsync(StartUrl, _cancellationToken);
 
         var page = await AngleSharpPage.FromResponseAsync<CommonPage>(response, _cancellationToken);
 

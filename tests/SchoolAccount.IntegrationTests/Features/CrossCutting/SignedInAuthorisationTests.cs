@@ -32,7 +32,6 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
     }
 
     [Theory]
-    [InlineData(StartUrl)]
     [InlineData(JourneyUrl)]
     public async Task Signed_in_users_can_access_a_page(string path)
     {
@@ -47,6 +46,17 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
         // Assert
         response.StatusCode.ShouldNotBe(Redirect);
         response.StatusCode.ShouldBe(OK);
+    }
+
+    [Fact]
+    public async Task Signed_in_users_are_redirected_from_the_start_page_to_the_journey_page()
+    {
+        // Arrange & Act
+        var response = await _client.GetAsync(StartUrl, _cancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(Redirect);
+        response.Headers.Location.ShouldNotBeNull().OriginalString.ShouldBe(JourneyUrl);
     }
 
     [Fact]
