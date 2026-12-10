@@ -1,7 +1,7 @@
 using AngleSharp.Html.Parser;
 using Microsoft.AspNetCore.Html;
 
-namespace SchoolAccount.Web.Mvc.Helpers;
+namespace SchoolAccount.Web.Mvc.Features.Shared.Formatting;
 
 public static class HtmlContentHelper
 {

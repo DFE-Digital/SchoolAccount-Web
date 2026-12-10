@@ -1,4 +1,3 @@
-@using SchoolAccount.Web.Mvc.Helpers
 @model SchoolAccount.Web.Mvc.Features.Error.ErrorViewModel
 @{
     ViewData["Title"] = Model.Title;
@@ -24,7 +23,7 @@
         }
 
         <p class="govuk-body">
-            <a href="/" class="govuk-link">Go to the homepage</a>
+            <a href="@Url.Content("~/")" class="govuk-link">Go to the homepage</a>
         </p>
     </div>
 </div>

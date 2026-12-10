@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SchoolAccount.Web.Mvc.Helpers;
+using SchoolAccount.Web.Mvc.Infrastructure.Extensions;
 
 namespace SchoolAccount.Web.Mvc.Features.Start;
 
