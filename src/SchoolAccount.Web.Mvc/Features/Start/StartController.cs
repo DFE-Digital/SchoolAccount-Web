@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SchoolAccount.Web.Mvc.Helpers;
 
 namespace SchoolAccount.Web.Mvc.Features.Start;
 
@@ -19,7 +20,7 @@ public class StartController(
 
         if (authorization.Succeeded)
         {
-            return RedirectToAction("Journey", "Journey");
+            return LocalRedirect(Url.HomePage());
         }
 
         return View(new StartViewModel());
