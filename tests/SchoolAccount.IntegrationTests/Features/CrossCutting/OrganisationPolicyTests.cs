@@ -55,6 +55,36 @@ public class OrganisationPolicyTests : IClassFixture<SchoolAccountWebApplication
         response.StatusCode.ShouldBe(Forbidden);
     }
 
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("")]
+    public async Task User_sees_the_start_page_when_organisation_claim_is_empty(string value)
+    {
+        // Arrange
+        _client.WithOrganisation(value);
+
+        // Act
+        var response = await _client.GetAsync(StartUrl, Current.CancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+    }
+
+    [Fact]
+    public async Task User_sees_the_start_page_when_organisation_claim_is_missing()
+    {
+        // Arrange
+        _client.WithClaims(
+            MockAuthHandler.DefaultClaims().Where(claim => claim.Type != Organisation)
+        );
+
+        // Act
+        var response = await _client.GetAsync(StartUrl, Current.CancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+    }
+
     [Fact]
     public async Task User_is_accepted_when_organisation_is_not_empty()
     {
