@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.FeatureManagement;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.Web.Mvc.Authentication;
-using SchoolAccount.Web.Mvc.Helpers;
 using SchoolAccount.Web.Mvc.Infrastructure;
+using SchoolAccount.Web.Mvc.Infrastructure.Extensions;
 
 namespace SchoolAccount.Web.Mvc.Features.Accounts;
 
