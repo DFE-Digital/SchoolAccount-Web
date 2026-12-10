@@ -76,12 +76,9 @@
     <PackageVersion Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
     <PackageVersion Include="Scrutor" Version="7.0.0" />
   </ItemGroup>
-  <!-- Security pins. These packages are not referenced directly; they come in
-       through Microsoft.AspNetCore.DataProtection (Xml, which brings in Pkcs),
-       whose current version still asks for a vulnerable release (GHSA
-       advisories published 13 October 2026). With transitive pinning, these
-       versions override that. Remove them once the ASP.NET Core packages
-       depend on these versions or later.
+  <!-- Security pins. These packages are not referenced directly. With
+       transitive pinning, these versions override the vulnerable ones that
+       other packages ask for.
 
        Microsoft.Bcl.Cryptography comes in through Microsoft.IdentityModel.Tokens
        8.25.0 (via the OpenIdConnect and JwtBearer packages, and SqlClient in
@@ -90,7 +87,5 @@
        Microsoft.IdentityModel.Tokens depends on 10.0.16 or later. -->
   <ItemGroup Label="Security pins">
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
-    <PackageVersion Include="System.Security.Cryptography.Xml" Version="10.0.13" />
   </ItemGroup>
 </Project>
