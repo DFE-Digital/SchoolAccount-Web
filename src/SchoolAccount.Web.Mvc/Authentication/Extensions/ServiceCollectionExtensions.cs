@@ -76,5 +76,23 @@ public static class ServiceCollectionExtensions
         options.GetClaimsFromUserInfoEndpoint = true;
 
         options.MapInboundClaims = false;
+
+        options.Events.OnSignedOutCallbackRedirect = RedirectToStartWhenStateIsUnreadable;
+    }
+
+    /// <summary>
+    /// The handler only redirects from the signed-out callback if it can read the state. Both
+    /// schemes share the callback path and the first registered one handles it, so a sign-out
+    /// started by the other scheme (or one returned without state) would end on an empty page.
+    /// </summary>
+    private static Task RedirectToStartWhenStateIsUnreadable(RemoteSignOutContext context)
+    {
+        if (string.IsNullOrEmpty(context.Properties?.RedirectUri))
+        {
+            context.Response.Redirect("/");
+            context.HandleResponse();
+        }
+
+        return Task.CompletedTask;
     }
 }

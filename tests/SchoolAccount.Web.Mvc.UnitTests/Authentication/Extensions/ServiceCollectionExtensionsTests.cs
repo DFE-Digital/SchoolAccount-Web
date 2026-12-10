@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -83,6 +85,56 @@ public class ServiceCollectionExtensionsTests
     }
 
     [Theory]
+    [InlineData(DsiAuthenticationSchemes.CodeFlow)]
+    [InlineData(DsiAuthenticationSchemes.IdTokenFlow)]
+    public async Task Redirects_to_the_start_page_when_the_signed_out_state_is_unreadable(
+        string scheme
+    )
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        using var configuration = BuildConfiguration();
+        services.AddDsiAuthentication(configuration);
+
+        var oidc = GetOidcOptions(services, scheme);
+        var context = CreateSignedOutContext(oidc, scheme, properties: null);
+
+        // Act
+        await oidc.Events.SignedOutCallbackRedirect(context);
+
+        // Assert
+        context.ShouldSatisfyAllConditions(
+            claim => claim.Response.StatusCode.ShouldBe(StatusCodes.Status302Found),
+            claim => claim.Response.Headers.Location.ToString().ShouldBe("/"),
+            claim => claim.Result.ShouldNotBeNull().Handled.ShouldBeTrue()
+        );
+    }
+
+    [Fact]
+    public async Task Leaves_the_signed_out_redirect_to_the_handler_when_the_state_is_readable()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        using var configuration = BuildConfiguration();
+        services.AddDsiAuthentication(configuration);
+
+        var oidc = GetOidcOptions(services, DsiAuthenticationSchemes.CodeFlow);
+        var properties = new AuthenticationProperties { RedirectUri = "/journey" };
+        var context = CreateSignedOutContext(oidc, DsiAuthenticationSchemes.CodeFlow, properties);
+
+        // Act
+        await oidc.Events.SignedOutCallbackRedirect(context);
+
+        // Assert
+        context.ShouldSatisfyAllConditions(
+            claim => claim.Response.Headers.Location.ToString().ShouldBeEmpty(),
+            claim => claim.Result.ShouldBeNull()
+        );
+    }
+
+    [Theory]
     [InlineData("Authority")]
     [InlineData("ClientId")]
     [InlineData("ClientSecret")]
@@ -113,6 +165,23 @@ public class ServiceCollectionExtensionsTests
             .BuildServiceProvider()
             .GetRequiredService<IOptionsMonitor<OpenIdConnectOptions>>()
             .Get(scheme);
+    }
+
+    private static RemoteSignOutContext CreateSignedOutContext(
+        OpenIdConnectOptions oidc,
+        string scheme,
+        AuthenticationProperties? properties
+    )
+    {
+        return new RemoteSignOutContext(
+            new DefaultHttpContext(),
+            new AuthenticationScheme(scheme, null, typeof(OpenIdConnectHandler)),
+            oidc,
+            new OpenIdConnectMessage()
+        )
+        {
+            Properties = properties,
+        };
     }
 
     private static ConfigurationManager BuildConfiguration()
