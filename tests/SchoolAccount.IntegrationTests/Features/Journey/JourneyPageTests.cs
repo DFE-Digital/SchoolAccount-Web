@@ -16,7 +16,7 @@ using static SchoolAccount.TestCommon.Builders.Features.Collect.GetCensusJourney
 using static SchoolAccount.TestCommon.Builders.Features.Collect.GetCensusJourney.Responses.GetCensusJourneyResponseImportantDateBuilder;
 using static SchoolAccount.TestCommon.Builders.Features.Collect.GetCensusJourney.Responses.GetCensusJourneyResponseUnderstandStatusBuilder;
 using static SchoolAccount.TestCommon.Constants.UrlConstants;
-using static SchoolAccount.Web.Mvc.Helpers.StatusFormatter;
+using static SchoolAccount.Web.Mvc.Features.Shared.Formatting.StatusFormatter;
 
 namespace SchoolAccount.IntegrationTests.Features.Journey;
 

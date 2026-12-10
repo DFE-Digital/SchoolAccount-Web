@@ -1,4 +1,4 @@
-using static SchoolAccount.Web.Mvc.Helpers.StatusFormatter;
+using static SchoolAccount.Web.Mvc.Features.Shared.Formatting.StatusFormatter;
 
 namespace SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
 
