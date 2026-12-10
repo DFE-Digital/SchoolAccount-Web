@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using NSubstitute;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney;
 using SchoolAccount.IntegrationTests.Common;
 using SchoolAccount.IntegrationTests.Common.Extensions;
+using SchoolAccount.IntegrationTests.Common.Fakes;
 using SchoolAccount.IntegrationTests.Common.Pages;
 using SchoolAccount.IntegrationTests.Common.Stubs;
 using SchoolAccount.TestCommon.Constants;
@@ -16,18 +19,19 @@ namespace SchoolAccount.IntegrationTests.Features.CrossCutting;
 public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicationFactory<Program>>
 {
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
+    private readonly SchoolAccountWebApplicationFactory<Program> _factory;
     private readonly HttpClient _client;
     private readonly CensusJourneyHandler _getCensusJourneyHandler = Stub.CensusJourneyHandler();
 
     public SignedInAuthorisationTests(SchoolAccountWebApplicationFactory<Program> factory)
     {
+        _factory = factory;
         _client = factory.CreateAuthorisedClient(services =>
             services.StubQueryHandler(_getCensusJourneyHandler)
         );
     }
 
     [Theory]
-    [InlineData(StartUrl)]
     [InlineData(JourneyUrl)]
     public async Task Signed_in_users_can_access_a_page(string path)
     {
@@ -42,6 +46,17 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
         // Assert
         response.StatusCode.ShouldNotBe(Redirect);
         response.StatusCode.ShouldBe(OK);
+    }
+
+    [Fact]
+    public async Task Signed_in_users_are_redirected_from_the_start_page_to_the_journey_page()
+    {
+        // Arrange & Act
+        var response = await _client.GetAsync(StartUrl, _cancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(Redirect);
+        response.Headers.Location.ShouldNotBeNull().OriginalString.ShouldBe(JourneyUrl);
     }
 
     [Fact]
@@ -138,5 +153,21 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
 
         // Assert
         response.StatusCode.ShouldBe(OK);
+    }
+
+    [Fact]
+    public async Task Signed_in_users_cannot_sign_out_without_a_valid_antiforgery_token()
+    {
+        // Arrange
+        var client = _factory.CreateAuthorisedClient(services =>
+            services.Replace(ServiceDescriptor.Singleton<IAntiforgery, RejectingAntiforgery>())
+        );
+
+        // Act
+        using var content = new FormUrlEncodedContent(new Dictionary<string, string>());
+        var response = await client.PostAsync(LogoutUrl, content, _cancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(BadRequest);
     }
 }

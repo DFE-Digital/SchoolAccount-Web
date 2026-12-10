@@ -1,7 +1,10 @@
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using NSubstitute;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney;
 using SchoolAccount.IntegrationTests.Common;
 using SchoolAccount.IntegrationTests.Common.Extensions;
+using SchoolAccount.IntegrationTests.Common.Fakes;
 using SchoolAccount.IntegrationTests.Common.Pages;
 using SchoolAccount.IntegrationTests.Common.Stubs;
 using SchoolAccount.TestCommon.Constants;
@@ -17,10 +20,12 @@ public class SignedOutAuthenticationTests
     : IClassFixture<SchoolAccountWebApplicationFactory<Program>>
 {
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
+    private readonly SchoolAccountWebApplicationFactory<Program> _factory;
     private readonly HttpClient _client;
 
     public SignedOutAuthenticationTests(SchoolAccountWebApplicationFactory<Program> factory)
     {
+        _factory = factory;
         _client = factory.CreateUnauthenticatedClient();
     }
 
@@ -109,6 +114,23 @@ public class SignedOutAuthenticationTests
         // Arrange & Act
         using var content = new StringContent(string.Empty);
         var response = await _client.PostAsync(LogoutUrl, content, _cancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(Redirect);
+        response.Headers.Location.ShouldNotBeNull().OriginalString.ShouldBe(StartUrl);
+    }
+
+    [Fact]
+    public async Task Signed_out_users_with_a_stale_sign_out_form_get_redirected_to_start_page()
+    {
+        // Arrange
+        var client = _factory.CreateUnauthenticatedClient(services =>
+            services.Replace(ServiceDescriptor.Singleton<IAntiforgery, RejectingAntiforgery>())
+        );
+
+        // Act
+        using var content = new FormUrlEncodedContent(new Dictionary<string, string>());
+        var response = await client.PostAsync(LogoutUrl, content, _cancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(Redirect);
