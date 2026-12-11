@@ -1,5 +1,5 @@
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.Application.Features.Collect.CensusStatuses;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
@@ -21,4 +21,6 @@ public interface ICollectApiClient
         IReadOnlyList<Organisation> organisations,
         CancellationToken cancellationToken
     );
+
+    Task<Result<GetActionResponse>> GetAction(string actionId, CancellationToken cancellationToken);
 }
