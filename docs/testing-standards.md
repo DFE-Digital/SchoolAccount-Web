@@ -38,11 +38,11 @@ A good name answers: *what does the system do, and when?*
 
 ## One nested class per method under test
 
-Group the tests for each method under test in a nested class named after that method. The outer class is named after
-the class under test:
+When a class has more than one method under test, group the tests for each method in a nested class named after that
+method. The outer class is named after the class under test:
 
 ```csharp
-public class DateFormatterTests
+public static class DateFormatterTests
 {
     private static readonly DateTimeOffset _now = new(2026, 6, 10, 12, 0, 0, TimeSpan.Zero);
 
@@ -74,7 +74,11 @@ method broke.
 - Don't repeat the method name in the test names; the nested class already provides it.
 - Make nested classes `public`, or xUnit will not discover them.
 - Keep constants and helpers shared across methods on the outer class as `private static` members, which the nested
-  classes can use. Dependencies such as substitutes belong in the nested class that uses them.
+  classes can use. Make the outer class `static` when that is all it holds. Dependencies such as substitutes belong in
+  the nested class that uses them.
+
+When the class under test has a single method under test, such as a handler's `Handle`, leave the tests at the top
+level of the test class. A nested class would add nothing the outer class name doesn't already say.
 
 ---
 
