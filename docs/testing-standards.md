@@ -36,6 +36,48 @@ A good name answers: *what does the system do, and when?*
 
 ---
 
+## One nested class per method under test
+
+Group the tests for each method under test in a nested class named after that method. The outer class is named after
+the class under test:
+
+```csharp
+public class DateFormatterTests
+{
+    private static readonly DateTimeOffset _now = new(2026, 6, 10, 12, 0, 0, TimeSpan.Zero);
+
+    public class ToDayMonthNameAndYear
+    {
+        [Fact]
+        public void Formats_a_date_with_the_full_month_name()
+        {
+            // ...
+        }
+    }
+
+    public class ToDaysAgo
+    {
+        [Fact]
+        public void Returns_today_for_a_date_earlier_the_same_day()
+        {
+            // ...
+        }
+    }
+}
+```
+
+Test Explorer and test results then read as class, method, then behaviour
+(`DateFormatterTests+ToDaysAgo.Returns_today_for_a_date_earlier_the_same_day`), so a failure shows straight away which
+method broke.
+
+- Name the nested class exactly after the method. Put all overloads of a method in the same nested class.
+- Don't repeat the method name in the test names; the nested class already provides it.
+- Make nested classes `public`, or xUnit will not discover them.
+- Keep constants and helpers shared across methods on the outer class as `private static` members, which the nested
+  classes can use. Dependencies such as substitutes belong in the nested class that uses them.
+
+---
+
 ## Structure: Arrange, Act, Assert
 
 Follow the AAA pattern. Use comments to mark each section:
