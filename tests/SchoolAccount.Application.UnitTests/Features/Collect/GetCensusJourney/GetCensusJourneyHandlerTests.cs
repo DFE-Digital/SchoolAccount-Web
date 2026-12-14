@@ -1,5 +1,6 @@
 using NSubstitute;
 using SchoolAccount.Application.Abstractions.Clients;
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.Application.Features.Collect.CensusStatuses;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
@@ -8,6 +9,7 @@ using SchoolAccount.SharedKernel.Authentication;
 using Shouldly;
 using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Collect.GetCensusJourney.Responses.GetAcademyEstablishmentResponseBuilder;
 using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Collect.GetCensusJourney.Responses.GetAcademyTrustResponseBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction.GetActionResponseBuilder;
 using static SchoolAccount.TestCommon.Builders.Features.Collect.CensusStatuses.CensusStatusesResponseBuilder;
 using static SchoolAccount.TestCommon.Builders.Features.Collect.GetCensusJourney.Responses.GetCensusJourneyContentResponseBuilder;
 
@@ -26,6 +28,7 @@ public class GetCensusJourneyHandlerTests
     public GetCensusJourneyHandlerTests()
     {
         MockGetAcademiesResponse(AnAcademyTrust().Build());
+        MockGetActionResponse(AnActionResponse().Build());
         MockCensusStatusesResponse(ACensusStatusResponse().Build());
         MockGetCensusJourneyContentResponse(ACensusJourneyContentResponse().Build());
     }
@@ -137,6 +140,134 @@ public class GetCensusJourneyHandlerTests
         result.Value.SchoolStatuses.ShouldBe([status]);
     }
 
+    [Fact]
+    public async Task The_action_is_fetched_for_the_queried_action_and_organisations()
+    {
+        // Arrange
+        var handler = CreateHandler();
+
+        // Act
+        await handler.Handle(_matQuery, _cancellationToken);
+
+        // Assert
+        await _collectApiClient
+            .Received(1)
+            .GetAction(
+                _matQuery.ActionId,
+                _matQuery.Id,
+                _matQuery.EmailAddress,
+                Arg.Any<IReadOnlyList<Organisation>>(),
+                _cancellationToken
+            );
+    }
+
+    [Fact]
+    public async Task The_actions_guidance_url_is_used_to_fetch_the_content()
+    {
+        // Arrange
+        var guidanceUrl = new Uri("https://guidance.example.com/SchoolCensus2026_Autumn.json");
+        MockGetActionResponse(AnActionResponse().WithGuidanceUrl(guidanceUrl).Build());
+        var handler = CreateHandler();
+
+        // Act
+        await handler.Handle(_matQuery, _cancellationToken);
+
+        // Assert
+        await _collectApiClient
+            .Received(1)
+            .GetCensusJourneyContent(
+                _matQuery.ActionId,
+                guidanceUrl,
+                _matQuery.Id,
+                _matQuery.EmailAddress,
+                Arg.Any<IReadOnlyList<Organisation>>(),
+                _cancellationToken
+            );
+    }
+
+    [Fact]
+    public async Task The_action_is_returned_with_the_census_journey()
+    {
+        // Arrange
+        var action = AnActionResponse().WithActionName("SchoolCensus2026_Autumn").Build();
+        MockGetActionResponse(action);
+        var handler = CreateHandler();
+
+        // Act
+        var result = await handler.Handle(_matQuery, _cancellationToken);
+
+        // Assert
+        result.Value.Action.ShouldBe(action);
+    }
+
+    [Fact]
+    public async Task An_unknown_action_fails_without_fetching_statuses_or_content()
+    {
+        // Arrange
+        _collectApiClient
+            .GetAction(
+                _matQuery.ActionId,
+                _matQuery.Id,
+                _matQuery.EmailAddress,
+                Arg.Any<IReadOnlyList<Organisation>>(),
+                _cancellationToken
+            )
+            .Returns(
+                Result.Failure<GetActionResponse>(
+                    Error.NotFound("Collect.ActionNotFound", "Action was not found")
+                )
+            );
+        var handler = CreateHandler();
+
+        // Act
+        var result = await handler.Handle(_matQuery, _cancellationToken);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Type.ShouldBe(ErrorType.NotFound);
+        await _collectApiClient
+            .DidNotReceiveWithAnyArgs()
+            .GetCensusStatuses(default!, default!, default!, default!, _cancellationToken);
+        await _collectApiClient
+            .DidNotReceiveWithAnyArgs()
+            .GetCensusJourneyContent(
+                default!,
+                default,
+                default!,
+                default!,
+                default!,
+                _cancellationToken
+            );
+    }
+
+    [Fact]
+    public async Task Missing_guidance_content_fails_the_census_journey()
+    {
+        // Arrange
+        _collectApiClient
+            .GetCensusJourneyContent(
+                _matQuery.ActionId,
+                Arg.Any<Uri?>(),
+                _matQuery.Id,
+                _matQuery.EmailAddress,
+                Arg.Any<IReadOnlyList<Organisation>>(),
+                _cancellationToken
+            )
+            .Returns(
+                Result.Failure<GetCensusJourneyContentResponse>(
+                    Error.NotFound("Collect.GuidanceNotFound", "No guidance content was found")
+                )
+            );
+        var handler = CreateHandler();
+
+        // Act
+        var result = await handler.Handle(_matQuery, _cancellationToken);
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Type.ShouldBe(ErrorType.NotFound);
+    }
+
     private GetCensusJourneyHandler CreateHandler()
     {
         return new GetCensusJourneyHandler(_collectApiClient, _academiesApiClient);
@@ -162,10 +293,25 @@ public class GetCensusJourneyHandlerTests
             .Returns(statuses.ToList());
     }
 
+    private void MockGetActionResponse(GetActionResponse action)
+    {
+        _collectApiClient
+            .GetAction(
+                _matQuery.ActionId,
+                _matQuery.Id,
+                _matQuery.EmailAddress,
+                Arg.Any<IReadOnlyList<Organisation>>(),
+                _cancellationToken
+            )
+            .Returns(Result.Success(action));
+    }
+
     private void MockGetCensusJourneyContentResponse(GetCensusJourneyContentResponse content)
     {
         _collectApiClient
             .GetCensusJourneyContent(
+                _matQuery.ActionId,
+                Arg.Any<Uri?>(),
                 _matQuery.Id,
                 _matQuery.EmailAddress,
                 Arg.Any<IReadOnlyList<Organisation>>(),

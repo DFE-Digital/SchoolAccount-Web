@@ -1,4 +1,6 @@
+using Azure.Core;
 using Azure.Data.Tables;
+using Azure.Identity;
 using Dfe.TramsDataApi.Client.Extensions;
 using GovUK.Dfe.AcademiesApi.Client;
 using GovUK.Dfe.AcademiesApi.Client.Contracts;
@@ -55,6 +57,13 @@ public static class DependencyInjection
                 client.BaseAddress = new Uri(config.CollectApiUrl);
             }
         );
+
+        services
+            .AddOptions<GuidanceConfig>()
+            .Bind(configuration.GetSection(GuidanceConfig.SectionName));
+
+        services.AddSingleton<TokenCredential>(new DefaultAzureCredential());
+        services.AddSingleton<IGuidanceBlobClientFactory, GuidanceBlobClientFactory>();
     }
 
     private static void AddAcademiesApi(
