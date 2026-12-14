@@ -677,29 +677,6 @@ public class CollectApiClientTests : IDisposable
     }
 
     [Fact]
-    public async Task Line_breaks_are_removed_from_the_action_id_before_it_is_logged()
-    {
-        // Arrange
-        var client = ClientRespondingWith(NotFound, ProblemJson, "{}", _actionEndpoint);
-
-        // Act
-        await client.GetAction(
-            $"test-action\r\n-id",
-            string.Empty,
-            string.Empty,
-            [],
-            _cancellationToken
-        );
-
-        // Assert
-        _logger
-            .Collector.GetSnapshot()
-            .ShouldHaveSingleItem()
-            .GetStructuredStateValue("ActionId")
-            .ShouldBe(_actionId);
-    }
-
-    [Fact]
     public async Task An_unknown_action_is_returned_as_not_found_and_logged()
     {
         // Arrange

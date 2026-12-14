@@ -38,7 +38,6 @@ public sealed class CollectApiClient(
         CancellationToken cancellationToken
     )
     {
-        actionId = WithoutLineBreaks(actionId);
         var statusesEndpoint = $"{ActionEndpoint(actionId)}/statuses";
         var request = CensusStatusMapper.ToApiRequest(id, emailAddress, organisations);
         using var response = await httpClient.PostAsJsonAsync(
@@ -80,8 +79,6 @@ public sealed class CollectApiClient(
         CancellationToken cancellationToken
     )
     {
-        actionId = WithoutLineBreaks(actionId);
-
         if (guidanceUrl is null)
         {
             logger.LogError("No guidance URL was returned for action {ActionId}", actionId);
@@ -162,7 +159,6 @@ public sealed class CollectApiClient(
         CancellationToken cancellationToken
     )
     {
-        actionId = WithoutLineBreaks(actionId);
         var actionEndpoint = ActionEndpoint(actionId);
         var request = GetActionMapper.ToApiRequest(id, emailAddress, organisations);
 
@@ -247,13 +243,5 @@ public sealed class CollectApiClient(
     private static string ActionEndpoint(string actionId)
     {
         return $"{_actionsBasePath}/{Uri.EscapeDataString(actionId)}";
-    }
-
-    // The action ID comes from the page URL, so line breaks are removed before it is logged
-    private static string WithoutLineBreaks(string value)
-    {
-        return value
-            .Replace("\r", string.Empty, StringComparison.Ordinal)
-            .Replace("\n", string.Empty, StringComparison.Ordinal);
     }
 }

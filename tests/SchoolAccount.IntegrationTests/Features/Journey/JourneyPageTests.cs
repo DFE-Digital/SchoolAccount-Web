@@ -93,6 +93,23 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
         response.StatusCode.ShouldBe(NotFound);
     }
 
+    [Theory]
+    [InlineData("Unknown%0AAction")]
+    [InlineData("SchoolCensus2026_Autumn%0A")]
+    [InlineData("Unknown%20Action")]
+    [InlineData("Unknown-Action")]
+    public async Task An_action_id_with_other_characters_shows_the_not_found_page(string actionId)
+    {
+        // Act
+        var response = await _client.GetAsync($"/Journey/{actionId}", _cancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(NotFound);
+        await _getCensusJourneyHandler
+            .DidNotReceive()
+            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task The_journey_page_shows_the_census_content()
     {

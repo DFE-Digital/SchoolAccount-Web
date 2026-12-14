@@ -28,7 +28,9 @@ public class JourneyController(
         return RedirectToAction(nameof(Journey), new { actionId = DefaultActionId });
     }
 
-    [HttpGet("{actionId}")]
+    // Action IDs are letters, digits and underscores, so anything else is not found.
+    // \z rather than $, which would also allow a trailing line break
+    [HttpGet(@"{actionId:regex(^[[A-Za-z0-9_]]+\z)}")]
     public async Task<IActionResult> Journey(string actionId, CancellationToken cancellationToken)
     {
         var isCensusClosed = await featureManager.IsEnabledAsync(FeatureFlags.CensusClosure);
