@@ -1,4 +1,5 @@
 using SchoolAccount.Application.Extensions;
+using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.Web.Mvc.Helpers;
 
 namespace SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
@@ -24,9 +25,7 @@ public class StepByStepViewModelCollection
         return new StepByStepViewModelCollection(identifier.AsGuid());
     }
 
-    public StepByStepViewModelCollection AddStep(
-        Application.Features.Collect.GetCensusJourney.Responses.StepByStep step
-    )
+    public StepByStepViewModelCollection AddStep(GuidanceStep step)
     {
         Dictionary<string, string[]> requiredClasses = new()
         {
@@ -40,23 +39,13 @@ public class StepByStepViewModelCollection
             Key = step.Key,
             Title = step.Title,
             Content = HtmlContentHelper.AddClassesToNodes(step.Body, requiredClasses),
-            IsOpen = step.IsOpen,
-            Status = step.Status is not null
-                ? new StepByStepStatusViewModel
-                {
-                    Label = step.Status.Label,
-                    Colour = step.Status.Colour ?? "govuk-tag--grey",
-                }
-                : null,
         };
 
         Steps.Add(model);
         return this;
     }
 
-    public StepByStepViewModelCollection AddSteps(
-        IEnumerable<Application.Features.Collect.GetCensusJourney.Responses.StepByStep> steps
-    )
+    public StepByStepViewModelCollection AddSteps(IEnumerable<GuidanceStep> steps)
     {
         foreach (var step in steps)
         {

@@ -1,8 +1,10 @@
+using SchoolAccount.Application.Features.Collect.Actions.GetActionStatuses;
+using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
 
 namespace SchoolAccount.Application.Features.Collect.Actions.GetAction;
 
-public class GetActionResponse
+public record GetActionResponse
 {
     public string ActionName { get; init; }
 
@@ -13,6 +15,10 @@ public class GetActionResponse
     public ActionState CurrentState { get; init; }
 
     public bool Interested { get; init; }
+
+    public GuidanceContent? Guidance { get; init; }
+
+    public IReadOnlyList<GetActionStatusesResponse> Statuses { get; init; } = [];
 }
 
 public class GetActionResponsePhase

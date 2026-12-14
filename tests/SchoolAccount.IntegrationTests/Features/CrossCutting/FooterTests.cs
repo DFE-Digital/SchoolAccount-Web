@@ -1,13 +1,13 @@
 using AngleSharp.Html.Dom;
 using NSubstitute;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney;
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.IntegrationTests.Common;
 using SchoolAccount.IntegrationTests.Common.Extensions;
 using SchoolAccount.IntegrationTests.Common.Pages;
 using SchoolAccount.IntegrationTests.Common.Stubs;
 using Shouldly;
 using static System.Net.HttpStatusCode;
-using static SchoolAccount.IntegrationTests.Common.Builders.Features.Collect.GetCensusJourney.Responses.GetCensusJourneyResponseBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction.GetActionResponseBuilder;
 using static SchoolAccount.TestCommon.Constants.UrlConstants;
 
 namespace SchoolAccount.IntegrationTests.Features.CrossCutting;
@@ -16,12 +16,12 @@ public class FooterTests : IClassFixture<SchoolAccountWebApplicationFactory<Prog
 {
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
     private readonly HttpClient _client;
-    private readonly CensusJourneyHandler _getCensusJourneyHandler = Stub.CensusJourneyHandler();
+    private readonly ActionHandler _getActionHandler = Stub.ActionHandler();
 
     public FooterTests(SchoolAccountWebApplicationFactory<Program> factory)
     {
         _client = factory.CreateAuthorisedClient(services =>
-            services.StubQueryHandler(_getCensusJourneyHandler)
+            services.StubQueryHandler(_getActionHandler)
         );
     }
 
@@ -31,9 +31,9 @@ public class FooterTests : IClassFixture<SchoolAccountWebApplicationFactory<Prog
     public async Task Footer_is_displayed_on_pages_across_the_service(string pageUrl)
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var response = await _client.GetAsync(pageUrl, _cancellationToken);
@@ -49,9 +49,9 @@ public class FooterTests : IClassFixture<SchoolAccountWebApplicationFactory<Prog
     public async Task Footer_includes_an_accessibility_statement()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
@@ -76,9 +76,9 @@ public class FooterTests : IClassFixture<SchoolAccountWebApplicationFactory<Prog
     public async Task Footer_includes_a_privacy_notice()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
@@ -108,9 +108,9 @@ public class FooterTests : IClassFixture<SchoolAccountWebApplicationFactory<Prog
     )
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var response = await _client.GetAsync(JourneyUrl, _cancellationToken);

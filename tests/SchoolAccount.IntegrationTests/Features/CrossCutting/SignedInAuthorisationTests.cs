@@ -1,5 +1,5 @@
 using NSubstitute;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney;
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.IntegrationTests.Common;
 using SchoolAccount.IntegrationTests.Common.Extensions;
 using SchoolAccount.IntegrationTests.Common.Pages;
@@ -7,8 +7,8 @@ using SchoolAccount.IntegrationTests.Common.Stubs;
 using SchoolAccount.TestCommon.Constants;
 using Shouldly;
 using static System.Net.HttpStatusCode;
-using static SchoolAccount.IntegrationTests.Common.Builders.Features.Collect.GetCensusJourney.Responses.GetCensusJourneyResponseBuilder;
 using static SchoolAccount.IntegrationTests.Common.MockOidcHandler;
+using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction.GetActionResponseBuilder;
 using static SchoolAccount.TestCommon.Constants.UrlConstants;
 
 namespace SchoolAccount.IntegrationTests.Features.CrossCutting;
@@ -17,12 +17,12 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
 {
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
     private readonly HttpClient _client;
-    private readonly CensusJourneyHandler _getCensusJourneyHandler = Stub.CensusJourneyHandler();
+    private readonly ActionHandler _getActionHandler = Stub.ActionHandler();
 
     public SignedInAuthorisationTests(SchoolAccountWebApplicationFactory<Program> factory)
     {
         _client = factory.CreateAuthorisedClient(services =>
-            services.StubQueryHandler(_getCensusJourneyHandler)
+            services.StubQueryHandler(_getActionHandler)
         );
     }
 
@@ -32,9 +32,9 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
     public async Task Signed_in_users_can_access_a_page(string path)
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var response = await _client.GetAsync(path, _cancellationToken);
@@ -48,9 +48,9 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
     public async Task Signed_in_users_see_the_sign_out_link()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
@@ -68,9 +68,9 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
     public async Task Signed_in_users_see_their_organisation_name()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var response = await _client.GetAsync(JourneyUrl, _cancellationToken);

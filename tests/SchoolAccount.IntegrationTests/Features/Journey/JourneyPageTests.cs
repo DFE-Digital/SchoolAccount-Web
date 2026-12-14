@@ -1,22 +1,23 @@
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.IntegrationTests.Common;
 using SchoolAccount.IntegrationTests.Common.Extensions;
 using SchoolAccount.IntegrationTests.Common.Fakes;
 using SchoolAccount.IntegrationTests.Common.Pages;
 using SchoolAccount.IntegrationTests.Common.Stubs;
 using SchoolAccount.SharedKernel;
+using SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetActionStatuses;
 using SchoolAccount.TestCommon.Constants;
+using SchoolAccount.Web.Mvc.Features.Journey;
 using SchoolAccount.Web.Mvc.Infrastructure;
 using Shouldly;
 using static System.Net.HttpStatusCode;
-using static SchoolAccount.IntegrationTests.Common.Builders.Features.Collect.GetCensusJourney.Responses.GetCensusJourneyResponseBuilder;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.CensusStatuses.CensusStatusesResponseBuilder;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.GetCensusJourney.Responses.GetCensusJourneyContentResponseBuilder;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.GetCensusJourney.Responses.GetCensusJourneyResponseImportantDateBuilder;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.GetCensusJourney.Responses.GetCensusJourneyResponseUnderstandStatusBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction.GetActionResponseBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetActionStatuses.GetActionStatusesResponseBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Collect.Guidance.GuidanceContentBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Collect.Guidance.GuidanceImportantDateBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Collect.Guidance.GuidanceUnderstandStatusBuilder;
 using static SchoolAccount.TestCommon.Constants.UrlConstants;
 using static SchoolAccount.Web.Mvc.Helpers.StatusFormatter;
 
@@ -27,7 +28,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
     private readonly HttpClient _client;
     private readonly FakeTimeProvider _timeProvider = new();
-    private readonly CensusJourneyHandler _getCensusJourneyHandler = Stub.CensusJourneyHandler();
+    private readonly ActionHandler _getActionHandler = Stub.ActionHandler();
     private readonly TestFeatureFlags _featureFlags = new();
     private readonly Uri _testUri = new("https://www.gov.uk/");
 
@@ -35,29 +36,29 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         _client = factory.CreateAuthorisedClient(services =>
         {
-            services.StubQueryHandler(_getCensusJourneyHandler);
+            services.StubQueryHandler(_getActionHandler);
             services.AddSingleton<TimeProvider>(_timeProvider);
             services.UseTestFeatureFlags(_featureFlags);
         });
     }
 
     [Fact]
-    public async Task The_action_id_in_the_url_is_passed_to_the_census_journey_query()
+    public async Task The_action_id_in_the_url_is_passed_to_the_action_query()
     {
         // Arrange
         _featureFlags.Disable(FeatureFlags.CensusClosure);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         await _client.GetAsync("/Journey/Test-Census_Action", _cancellationToken);
 
         // Assert
-        await _getCensusJourneyHandler
+        await _getActionHandler
             .Received(1)
             .Handle(
-                Arg.Is<GetCensusJourneyQuery>(query => query.ActionId == "Test-Census_Action"),
+                Arg.Is<GetActionQuery>(query => query.ActionId == "Test-Census_Action"),
                 Arg.Any<CancellationToken>()
             );
     }
@@ -78,10 +79,10 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         // Arrange
         _featureFlags.Disable(FeatureFlags.CensusClosure);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                Result.Failure<GetCensusJourneyResponse>(
+                Result.Failure<GetActionResponse>(
                     SharedKernel.Error.NotFound("Collect.ActionNotFound", "Action was not found")
                 )
             );
@@ -105,9 +106,9 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
 
         // Assert
         response.StatusCode.ShouldBe(NotFound);
-        await _getCensusJourneyHandler
+        await _getActionHandler
             .DidNotReceive()
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>());
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -115,18 +116,18 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         // Arrange
         _featureFlags.Disable(FeatureFlags.CensusClosure);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithTitle("Test Journey Title")
                             .WithCaption("This is a test caption")
                             .WithOverview("This is a test overview")
-                            .WithStatus("Test Status")
                             .WithSupportServiceTitle("Test Support Service")
                     )
+                    .WithSchoolStatus(TheSignedInSchoolsStatus("Test Status"))
                     .AsSuccess()
             );
 
@@ -157,11 +158,11 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task The_overview_is_hidden_when_it_is_blank(string overview)
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(ACensusJourneyContentResponse().WithOverview(overview))
+                AnActionResponse()
+                    .WithGuidance(AGuidanceContent().WithOverview(overview))
                     .AsSuccess()
             );
 
@@ -183,12 +184,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Important_dates_are_visible_on_the_journey_page()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithImportantDate(
                                 AnImportantDate()
                                     .WithLabel("Test Important Date")
@@ -221,11 +222,9 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Important_dates_do_not_render_when_empty()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(
-                AGetCensusJourneyResponse().WithContent(ACensusJourneyContentResponse()).AsSuccess()
-            );
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().WithGuidance(AGuidanceContent()).AsSuccess());
 
         // Act
         var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
@@ -245,12 +244,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Every_important_date_is_shown()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithImportantDates(
                                 AnImportantDate().WithLabel("Census due").WithDate(2026, 10, 1),
                                 AnImportantDate().WithLabel("Return date").WithDate(2026, 10, 28)
@@ -283,12 +282,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Important_dates_are_shown_earliest_first()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithImportantDates(
                                 AnImportantDate().WithLabel("Later").WithDate(2026, 11, 15),
                                 AnImportantDate().WithLabel("Earlier").WithDate(2026, 10, 1)
@@ -318,12 +317,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         // Arrange
         _featureFlags.Disable(FeatureFlags.CensusClosure);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithCallToActionLabel("Test Call To Action")
                             .WithCallToActionUrl(_testUri)
                     )
@@ -354,9 +353,9 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         // Arrange
         _featureFlags.Disable(FeatureFlags.CensusClosure);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
@@ -385,9 +384,9 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         // Arrange
         _client.WithOrganisation(OrganisationConstants.TrustJson);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
@@ -411,13 +410,9 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task There_are_steps_on_the_page_by_default()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(ACensusJourneyContentResponse().WithSteps())
-                    .AsSuccess()
-            );
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().WithGuidance(AGuidanceContent().WithSteps()).AsSuccess());
 
         // Act
         var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
@@ -444,12 +439,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         // Arrange
         _featureFlags.Disable(FeatureFlags.CensusClosure);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithStep("check-census-dates", "Check the census dates")
                             .WithStep(string.Empty, "Step without a key")
                             .WithStep("submit-return", "Submit your return")
@@ -476,12 +471,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task The_school_status_table_is_not_shown_to_a_single_school()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
+                AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 1")
                             .WithAction(
                                 "Autumn Census 2026",
@@ -519,15 +514,15 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
 
         _timeProvider.SetUtcNow(octoberFourth2026);
         _client.WithOrganisation(OrganisationConstants.TrustJson);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
+                AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 1")
                             .WithAction("Autumn Census 2026", "Unknown"),
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 2")
                             .WithAction("Autumn Census 2026", "Submitted", 1, 2, octoberFirst2026)
                     )
@@ -581,9 +576,9 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         // Arrange
         _client.WithOrganisation(OrganisationConstants.TrustJson);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
@@ -615,19 +610,19 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Status_explanations_are_shown_when_the_census_is_available()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse()
-                            .WithStatus("Authorised")
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithUnderstandStatus(
                                 AUnderstandStatus()
                                     .WithName("Test Status")
                                     .WithDescription("Test status description.")
                             )
                     )
+                    .WithSchoolStatus(TheSignedInSchoolsStatus("Authorised"))
                     .AsSuccess()
             );
 
@@ -650,12 +645,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         // Arrange
         _client.WithOrganisation(OrganisationConstants.TrustJson);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithUnderstandStatus(
                                 AUnderstandStatus()
                                     .WithName("Test Status")
@@ -684,17 +679,17 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         // Arrange
         _client.WithOrganisation(OrganisationConstants.TrustJson);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
+                AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 1")
                             .WithAction("Autumn Census 2026", CollectUnavailableStatus)
                     )
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithUnderstandStatus(
                                 AUnderstandStatus()
                                     .WithName("Test Status")
@@ -729,12 +724,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         // Arrange
         _client.WithOrganisation(OrganisationConstants.TrustJson);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
+                AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 1")
                             .WithAction("Autumn Census 2026", CollectUnavailableStatus)
                     )
@@ -764,20 +759,20 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         // Arrange
         _client.WithOrganisation(OrganisationConstants.TrustJson);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
+                AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 1")
                             .WithAction("Autumn Census 2026", CollectUnavailableStatus),
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 2")
                             .WithAction("Autumn Census 2026", "Approved")
                     )
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithUnderstandStatus(
                                 AUnderstandStatus()
                                     .WithName("Test Status")
@@ -808,19 +803,19 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Status_explanations_unavailable_overview_is_shown_when_a_single_school_has_an_unavailable_status()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithUnderstandStatus(
                                 AUnderstandStatus()
                                     .WithName("Test Status")
                                     .WithDescription("Test status description.")
                             )
-                            .WithStatus(CollectUnavailableStatus)
                     )
+                    .WithSchoolStatus(TheSignedInSchoolsStatus(CollectUnavailableStatus))
                     .AsSuccess()
             );
 
@@ -848,19 +843,19 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Status_explanations_unavailable_overview_is_not_shown_when_a_single_school_does_not_have_an_unavailable_status()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithUnderstandStatus(
                                 AUnderstandStatus()
                                     .WithName("Test Status")
                                     .WithDescription("Test status description.")
                             )
-                            .WithStatus("Approved")
                     )
+                    .WithSchoolStatus(TheSignedInSchoolsStatus("Approved"))
                     .AsSuccess()
             );
 
@@ -885,11 +880,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Status_explanations_are_not_shown_for_a_single_school_when_no_explanations_have_been_retrieved()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(ACensusJourneyContentResponse().WithStatus("Approved"))
+                AnActionResponse()
+                    .WithGuidance(AGuidanceContent())
+                    .WithSchoolStatus(TheSignedInSchoolsStatus("Approved"))
                     .AsSuccess()
             );
 
@@ -909,13 +905,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Status_explanations_are_not_shown_for_a_single_school_when_no_explanations_have_been_retrieved_and_there_is_an_unavailable_status()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse().WithStatus(CollectUnavailableStatus)
-                    )
+                AnActionResponse()
+                    .WithGuidance(AGuidanceContent())
+                    .WithSchoolStatus(TheSignedInSchoolsStatus(CollectUnavailableStatus))
                     .AsSuccess()
             );
 
@@ -941,11 +936,11 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Census_closure_banner_is_shown_when_the_closure_feature_flag_is_enabled()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(ACensusJourneyContentResponse().WithTitle("Autumn school census"))
+                AnActionResponse()
+                    .WithGuidance(AGuidanceContent().WithTitle("Autumn school census"))
                     .AsSuccess()
             );
 
@@ -968,12 +963,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Help_banner_is_not_shown_when_the_closure_feature_flag_is_enabled()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse()
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
                             .WithSupportServiceTitle("Get help with the Autumn school census")
                     )
                     .AsSuccess()
@@ -990,13 +985,11 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Go_to_Collect_button_is_not_shown_when_the_closure_feature_flag_is_enabled()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
-                    .WithContent(
-                        ACensusJourneyContentResponse().WithCallToActionLabel("Go to COLLECT")
-                    )
+                AnActionResponse()
+                    .WithGuidance(AGuidanceContent().WithCallToActionLabel("Go to COLLECT"))
                     .AsSuccess()
             );
 
@@ -1016,12 +1009,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
 
         _timeProvider.SetUtcNow(octoberFourth2026);
         _client.WithOrganisation(OrganisationConstants.TrustJson);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .Returns(
-                AGetCensusJourneyResponse()
+                AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 2")
                             .WithAction("Autumn Census 2026", "Submitted", 1, 2, octoberFirst2026)
                     )
@@ -1054,9 +1047,9 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     public async Task Give_feedback_button_carries_its_analytics_id()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
@@ -1074,5 +1067,12 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
         giveFeedbackButton
             .GetAttribute("data-ai-id")
             .ShouldBe("journey.feedback.button.give-feedback");
+    }
+
+    private static GetActionStatusesResponseBuilder TheSignedInSchoolsStatus(string status)
+    {
+        return AnActionStatusesResponse()
+            .WithId(OrganisationConstants.FakeSchoolId)
+            .WithAction(JourneyController.DefaultActionId, status);
     }
 }

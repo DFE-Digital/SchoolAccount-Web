@@ -3,6 +3,7 @@ namespace SchoolAccount.SharedKernel.Authentication;
 public record Organisation
 {
     public const string EstablishmentCategoryId = "001";
+    public const string MultiAcademyTrustCategoryId = "010";
 
     public string Id { get; init; }
 
