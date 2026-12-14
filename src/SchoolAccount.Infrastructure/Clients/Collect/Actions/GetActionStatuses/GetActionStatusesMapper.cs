@@ -1,21 +1,21 @@
-using SchoolAccount.Application.Features.Collect.CensusStatuses;
+using SchoolAccount.Application.Features.Collect.Actions.GetActionStatuses;
 using SchoolAccount.SharedKernel.Authentication;
 
-namespace SchoolAccount.Infrastructure.Clients.Collect.CensusStatuses;
+namespace SchoolAccount.Infrastructure.Clients.Collect.Actions.GetActionStatuses;
 
-public static class CensusStatusMapper
+public static class GetActionStatusesMapper
 {
     // CollectAPI gives organisations without a LAEstab this status, and the action does not
     // apply to them
     public const string NotApplicableStatus = "Not_Applicable";
 
-    public static GetCensusStatusesApiRequest ToApiRequest(
+    public static GetActionStatusesApiRequest ToApiRequest(
         string id,
         string emailAddress,
         IReadOnlyList<Organisation> organisations
     )
     {
-        return new GetCensusStatusesApiRequest
+        return new GetActionStatusesApiRequest
         {
             Id = id,
             Email = emailAddress,
@@ -23,7 +23,7 @@ public static class CensusStatusMapper
         };
     }
 
-    public static GetCensusStatusesResponse ToResponse(
+    public static GetActionStatusesResponse ToResponse(
         OrganisationStatusApiResponse status,
         string actionId,
         IReadOnlyList<Organisation> organisations
@@ -32,7 +32,7 @@ public static class CensusStatusMapper
         var organisation = organisations.FirstOrDefault(org => org.Id == status.OrganisationId);
         var interesting = status.Status != NotApplicableStatus;
 
-        return new GetCensusStatusesResponse
+        return new GetActionStatusesResponse
         {
             Id = status.OrganisationId,
             SchoolName = organisation?.Name ?? string.Empty,
@@ -40,10 +40,10 @@ public static class CensusStatusMapper
             Actions = interesting
                 ?
                 [
-                    new CensusAction
+                    new GetActionStatusesResponseAction
                     {
                         Name = actionId,
-                        Status = new CensusStatus { Name = status.Status },
+                        Status = new GetActionStatusesResponseStatus { Name = status.Status },
                         Errors = status.Errors,
                         Queries = status.Queries,
                         UpdatedAt = status.UpdatedAt,

@@ -2,7 +2,7 @@ using NSubstitute;
 using SchoolAccount.Application.Abstractions.Clients;
 using SchoolAccount.Application.Features.Academies;
 using SchoolAccount.Application.Features.Collect.Actions.GetAction;
-using SchoolAccount.Application.Features.Collect.CensusStatuses;
+using SchoolAccount.Application.Features.Collect.Actions.GetActionStatuses;
 using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
@@ -11,7 +11,7 @@ using Shouldly;
 using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Academies.GetAcademyEstablishmentResponseBuilder;
 using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Academies.GetAcademyTrustResponseBuilder;
 using static SchoolAccount.SharedKernel.Authentication.Organisation;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.CensusStatuses.CensusStatusesResponseBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetActionStatuses.GetActionStatusesResponseBuilder;
 
 namespace SchoolAccount.Application.UnitTests.Features.Collect.Actions.GetAction;
 
@@ -97,7 +97,7 @@ public class GetActionHandlerTests
         // Assert
         await _collectClient
             .Received(1)
-            .GetCensusStatuses(
+            .GetActionStatuses(
                 query.ActionId,
                 query.Id,
                 query.EmailAddress,
@@ -114,7 +114,7 @@ public class GetActionHandlerTests
         // Arrange
         var action = AnActionWithGuidanceUrl();
         var guidance = CreateGuidance();
-        var status = ACensusStatusResponse().Build();
+        var status = AnActionStatusesResponse().Build();
         CollectClientReturns(action);
         GuidanceClientReturns(guidance);
         StatusesReturn(status);
@@ -149,7 +149,7 @@ public class GetActionHandlerTests
             .GetGuidance(Arg.Any<Uri>(), Arg.Any<CancellationToken>());
         await _collectClient
             .DidNotReceive()
-            .GetCensusStatuses(
+            .GetActionStatuses(
                 Arg.Any<string>(),
                 Arg.Any<string>(),
                 Arg.Any<string>(),
@@ -214,7 +214,7 @@ public class GetActionHandlerTests
         var error = Error.Failure("Statuses.Failed", "The statuses could not be fetched");
         CollectClientReturns(AnActionWithGuidanceUrl());
         GuidanceClientReturns(CreateGuidance());
-        StatusesReturn(Result.Failure<List<GetCensusStatusesResponse>>(error));
+        StatusesReturn(Result.Failure<List<GetActionStatusesResponse>>(error));
 
         // Act
         var result = await CreateHandler().Handle(CreateQuery(_school), _cancellationToken);
@@ -280,7 +280,7 @@ public class GetActionHandlerTests
         // Assert
         await _collectClient
             .Received(1)
-            .GetCensusStatuses(
+            .GetActionStatuses(
                 Arg.Any<string>(),
                 Arg.Any<string>(),
                 Arg.Any<string>(),
@@ -308,7 +308,7 @@ public class GetActionHandlerTests
         // Assert
         await _collectClient
             .Received(1)
-            .GetCensusStatuses(
+            .GetActionStatuses(
                 Arg.Any<string>(),
                 Arg.Any<string>(),
                 Arg.Any<string>(),
@@ -379,15 +379,15 @@ public class GetActionHandlerTests
         _guidanceClient.GetGuidance(_guidanceUrl, _cancellationToken).Returns(guidance);
     }
 
-    private void StatusesReturn(params GetCensusStatusesResponse[] statuses)
+    private void StatusesReturn(params GetActionStatusesResponse[] statuses)
     {
         StatusesReturn(Result.Success(statuses.ToList()));
     }
 
-    private void StatusesReturn(Result<List<GetCensusStatusesResponse>> statuses)
+    private void StatusesReturn(Result<List<GetActionStatusesResponse>> statuses)
     {
         _collectClient
-            .GetCensusStatuses(
+            .GetActionStatuses(
                 Arg.Any<string>(),
                 Arg.Any<string>(),
                 Arg.Any<string>(),

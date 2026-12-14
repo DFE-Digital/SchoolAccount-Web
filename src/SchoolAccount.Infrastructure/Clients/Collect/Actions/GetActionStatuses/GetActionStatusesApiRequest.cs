@@ -1,8 +1,8 @@
 using SchoolAccount.SharedKernel.Authentication;
 
-namespace SchoolAccount.Infrastructure.Clients.Collect.CensusStatuses;
+namespace SchoolAccount.Infrastructure.Clients.Collect.Actions.GetActionStatuses;
 
-public class GetCensusStatusesApiRequest
+public class GetActionStatusesApiRequest
 {
     public string Id { get; init; }
 

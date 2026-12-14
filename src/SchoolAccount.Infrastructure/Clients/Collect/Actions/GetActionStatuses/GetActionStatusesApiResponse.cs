@@ -1,9 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using static System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes;
 
-namespace SchoolAccount.Infrastructure.Clients.Collect.CensusStatuses;
+namespace SchoolAccount.Infrastructure.Clients.Collect.Actions.GetActionStatuses;
 
-public class GetCensusStatusesApiResponse
+public class GetActionStatusesApiResponse
 {
     public string ActionId { get; init; }
 

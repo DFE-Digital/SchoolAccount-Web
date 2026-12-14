@@ -59,10 +59,10 @@ public class CollectApiClientTests : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    // GetCensusStatuses
+    // GetActionStatuses
 
     [Fact]
-    public async Task Census_statuses_are_mapped_from_the_api_response()
+    public async Task Action_statuses_are_mapped_from_the_api_response()
     {
         // Arrange
         const string responseBody = """
@@ -77,7 +77,7 @@ public class CollectApiClientTests : IDisposable
         var client = ClientRespondingWith(OK, Json, responseBody);
 
         // Act
-        var result = await client.GetCensusStatuses(
+        var result = await client.GetActionStatuses(
             _actionId,
             string.Empty,
             string.Empty,
@@ -115,7 +115,7 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(
+            await client.GetActionStatuses(
                 _actionId,
                 string.Empty,
                 string.Empty,
@@ -135,7 +135,7 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         await Should.ThrowAsync<HttpRequestException>(() =>
-            client.GetCensusStatuses(_actionId, string.Empty, string.Empty, [], _cancellationToken)
+            client.GetActionStatuses(_actionId, string.Empty, string.Empty, [], _cancellationToken)
         );
 
         // Assert
@@ -156,7 +156,7 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(
+            await client.GetActionStatuses(
                 _actionId,
                 string.Empty,
                 string.Empty,
@@ -176,7 +176,7 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(
+            await client.GetActionStatuses(
                 _actionId,
                 string.Empty,
                 string.Empty,
@@ -205,7 +205,7 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(
+            await client.GetActionStatuses(
                 _actionId,
                 string.Empty,
                 string.Empty,
@@ -226,7 +226,7 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(
+            await client.GetActionStatuses(
                 _actionId,
                 string.Empty,
                 string.Empty,
@@ -247,7 +247,7 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(
+            await client.GetActionStatuses(
                 _actionId,
                 string.Empty,
                 string.Empty,
@@ -268,7 +268,7 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(
+            await client.GetActionStatuses(
                 _actionId,
                 string.Empty,
                 string.Empty,

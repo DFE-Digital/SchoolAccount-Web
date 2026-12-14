@@ -1,5 +1,5 @@
 using SchoolAccount.Application.Features.Collect.Actions.GetAction;
-using SchoolAccount.Application.Features.Collect.CensusStatuses;
+using SchoolAccount.Application.Features.Collect.Actions.GetActionStatuses;
 using SchoolAccount.SharedKernel.Authentication;
 using SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
@@ -88,7 +88,7 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
 
     // A single school sends only itself to the statuses endpoint, so its status is its own entry
     private static string GetOrganisationStatus(
-        IReadOnlyList<GetCensusStatusesResponse> statuses,
+        IReadOnlyList<GetActionStatusesResponse> statuses,
         Organisation organisation
     )
     {

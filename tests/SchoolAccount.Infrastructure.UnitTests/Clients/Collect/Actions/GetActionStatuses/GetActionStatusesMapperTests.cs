@@ -1,10 +1,10 @@
-using SchoolAccount.Infrastructure.Clients.Collect.CensusStatuses;
+using SchoolAccount.Infrastructure.Clients.Collect.Actions.GetActionStatuses;
 using SchoolAccount.SharedKernel.Authentication;
 using Shouldly;
 
-namespace SchoolAccount.Infrastructure.UnitTests.Clients.Collect.CensusStatuses;
+namespace SchoolAccount.Infrastructure.UnitTests.Clients.Collect.Actions.GetActionStatuses;
 
-public class CensusStatusMapperTests
+public class GetActionStatusesMapperTests
 {
     private const string _actionId = "SchoolCensus2026_Autumn";
 
@@ -29,7 +29,7 @@ public class CensusStatusMapperTests
         };
 
         // Act
-        var censusStatus = CensusStatusMapper.ToResponse(status, _actionId, _organisations);
+        var censusStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
 
         // Assert
         censusStatus.ShouldSatisfyAllConditions(
@@ -55,7 +55,7 @@ public class CensusStatusMapperTests
         };
 
         // Act
-        var censusStatus = CensusStatusMapper.ToResponse(status, _actionId, _organisations);
+        var censusStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
 
         // Assert
         var action = censusStatus.Actions.ShouldHaveSingleItem();
@@ -74,11 +74,11 @@ public class CensusStatusMapperTests
         var status = new OrganisationStatusApiResponse
         {
             OrganisationId = "first-org-id",
-            Status = CensusStatusMapper.NotApplicableStatus,
+            Status = GetActionStatusesMapper.NotApplicableStatus,
         };
 
         // Act
-        var censusStatus = CensusStatusMapper.ToResponse(status, _actionId, _organisations);
+        var censusStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
 
         // Assert
         censusStatus.Interesting.ShouldBeFalse();
@@ -96,7 +96,7 @@ public class CensusStatusMapperTests
         };
 
         // Act
-        var censusStatus = CensusStatusMapper.ToResponse(status, _actionId, _organisations);
+        var censusStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
 
         // Assert
         censusStatus.SchoolName.ShouldBeEmpty();
@@ -106,7 +106,7 @@ public class CensusStatusMapperTests
     public void A_lookup_is_mapped_to_an_api_request()
     {
         // Arrange & Act
-        var request = CensusStatusMapper.ToApiRequest(
+        var request = GetActionStatusesMapper.ToApiRequest(
             "test-user-id",
             "test-user@example.com",
             _organisations

@@ -7,14 +7,14 @@ using SchoolAccount.IntegrationTests.Common.Fakes;
 using SchoolAccount.IntegrationTests.Common.Pages;
 using SchoolAccount.IntegrationTests.Common.Stubs;
 using SchoolAccount.SharedKernel;
-using SchoolAccount.TestCommon.Builders.Features.Collect.CensusStatuses;
+using SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetActionStatuses;
 using SchoolAccount.TestCommon.Constants;
 using SchoolAccount.Web.Mvc.Features.Journey;
 using SchoolAccount.Web.Mvc.Infrastructure;
 using Shouldly;
 using static System.Net.HttpStatusCode;
 using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction.GetActionResponseBuilder;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.CensusStatuses.CensusStatusesResponseBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetActionStatuses.GetActionStatusesResponseBuilder;
 using static SchoolAccount.TestCommon.Builders.Features.Collect.Guidance.GuidanceContentBuilder;
 using static SchoolAccount.TestCommon.Builders.Features.Collect.Guidance.GuidanceImportantDateBuilder;
 using static SchoolAccount.TestCommon.Builders.Features.Collect.Guidance.GuidanceUnderstandStatusBuilder;
@@ -476,7 +476,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             .Returns(
                 AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 1")
                             .WithAction(
                                 "Autumn Census 2026",
@@ -519,10 +519,10 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             .Returns(
                 AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 1")
                             .WithAction("Autumn Census 2026", "Unknown"),
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 2")
                             .WithAction("Autumn Census 2026", "Submitted", 1, 2, octoberFirst2026)
                     )
@@ -684,7 +684,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             .Returns(
                 AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 1")
                             .WithAction("Autumn Census 2026", CollectUnavailableStatus)
                     )
@@ -729,7 +729,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             .Returns(
                 AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 1")
                             .WithAction("Autumn Census 2026", CollectUnavailableStatus)
                     )
@@ -764,10 +764,10 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             .Returns(
                 AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 1")
                             .WithAction("Autumn Census 2026", CollectUnavailableStatus),
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 2")
                             .WithAction("Autumn Census 2026", "Approved")
                     )
@@ -1014,7 +1014,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             .Returns(
                 AnActionResponse()
                     .WithSchoolStatuses(
-                        ACensusStatusResponse()
+                        AnActionStatusesResponse()
                             .WithName("Test School 2")
                             .WithAction("Autumn Census 2026", "Submitted", 1, 2, octoberFirst2026)
                     )
@@ -1069,9 +1069,9 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             .ShouldBe("journey.feedback.button.give-feedback");
     }
 
-    private static CensusStatusesResponseBuilder TheSignedInSchoolsStatus(string status)
+    private static GetActionStatusesResponseBuilder TheSignedInSchoolsStatus(string status)
     {
-        return ACensusStatusResponse()
+        return AnActionStatusesResponse()
             .WithId(OrganisationConstants.FakeSchoolId)
             .WithAction(JourneyController.DefaultActionId, status);
     }

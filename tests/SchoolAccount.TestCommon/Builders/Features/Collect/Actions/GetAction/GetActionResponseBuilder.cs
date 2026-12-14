@@ -1,8 +1,8 @@
 using SchoolAccount.Application.Features.Collect.Actions.GetAction;
-using SchoolAccount.Application.Features.Collect.CensusStatuses;
+using SchoolAccount.Application.Features.Collect.Actions.GetActionStatuses;
 using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
-using SchoolAccount.TestCommon.Builders.Features.Collect.CensusStatuses;
+using SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetActionStatuses;
 using SchoolAccount.TestCommon.Builders.Features.Collect.Guidance;
 
 namespace SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction;
@@ -10,7 +10,7 @@ namespace SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction;
 public class GetActionResponseBuilder
 {
     private readonly List<GetActionResponsePhase> _timeline = [];
-    private readonly List<GetCensusStatusesResponse> _statuses = [];
+    private readonly List<GetActionStatusesResponse> _statuses = [];
     private GuidanceContent _guidance = GuidanceContentBuilder.AGuidanceContent().Build();
     private string _actionName = "Test action";
     private Uri? _guidanceUrl = new("https://example.com/guidance");
@@ -55,14 +55,14 @@ public class GetActionResponseBuilder
         return this;
     }
 
-    public GetActionResponseBuilder WithSchoolStatus(CensusStatusesResponseBuilder builder)
+    public GetActionResponseBuilder WithSchoolStatus(GetActionStatusesResponseBuilder builder)
     {
         _statuses.Add(builder.Build());
         return this;
     }
 
     public GetActionResponseBuilder WithSchoolStatuses(
-        params CensusStatusesResponseBuilder[] builders
+        params GetActionStatusesResponseBuilder[] builders
     )
     {
         foreach (var builder in builders)

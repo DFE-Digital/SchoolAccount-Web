@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using SchoolAccount.Application.Abstractions.Clients;
 using SchoolAccount.Application.Features.Collect.Actions.GetAction;
-using SchoolAccount.Application.Features.Collect.CensusStatuses;
+using SchoolAccount.Application.Features.Collect.Actions.GetActionStatuses;
 using SchoolAccount.Infrastructure.Clients.Collect.Actions.GetAction;
-using SchoolAccount.Infrastructure.Clients.Collect.CensusStatuses;
+using SchoolAccount.Infrastructure.Clients.Collect.Actions.GetActionStatuses;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
 using static System.Net.Mime.MediaTypeNames.Application;
@@ -19,7 +19,7 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
 {
     private const string _actionsBasePath = "/actions";
 
-    public async Task<Result<List<GetCensusStatusesResponse>>> GetCensusStatuses(
+    public async Task<Result<List<GetActionStatusesResponse>>> GetActionStatuses(
         string actionId,
         string id,
         string emailAddress,
@@ -28,7 +28,7 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
     )
     {
         var statusesEndpoint = $"{ActionEndpoint(actionId)}/statuses";
-        var request = CensusStatusMapper.ToApiRequest(id, emailAddress, organisations);
+        var request = GetActionStatusesMapper.ToApiRequest(id, emailAddress, organisations);
         using var response = await httpClient.PostAsJsonAsync(
             statusesEndpoint,
             request,
@@ -41,7 +41,7 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
             response.EnsureSuccessStatusCode();
         }
 
-        var content = await response.Content.ReadFromJsonAsync<GetCensusStatusesApiResponse>(
+        var content = await response.Content.ReadFromJsonAsync<GetActionStatusesApiResponse>(
             cancellationToken
         );
 
@@ -54,7 +54,7 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
 
         return content
             .Statuses.Select(status =>
-                CensusStatusMapper.ToResponse(status, content.ActionId, organisations)
+                GetActionStatusesMapper.ToResponse(status, content.ActionId, organisations)
             )
             .ToList();
     }

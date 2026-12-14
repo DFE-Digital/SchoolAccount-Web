@@ -62,7 +62,7 @@ public class GetActionHandler(
             );
         }
 
-        var statusesResult = await collectApiClient.GetCensusStatuses(
+        var statusesResult = await collectApiClient.GetActionStatuses(
             query.ActionId,
             query.Id,
             query.EmailAddress,

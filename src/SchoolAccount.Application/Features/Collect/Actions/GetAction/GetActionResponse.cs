@@ -1,4 +1,4 @@
-using SchoolAccount.Application.Features.Collect.CensusStatuses;
+using SchoolAccount.Application.Features.Collect.Actions.GetActionStatuses;
 using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
 
@@ -18,7 +18,7 @@ public record GetActionResponse
 
     public GuidanceContent? Guidance { get; init; }
 
-    public IReadOnlyList<GetCensusStatusesResponse> Statuses { get; init; } = [];
+    public IReadOnlyList<GetActionStatusesResponse> Statuses { get; init; } = [];
 }
 
 public class GetActionResponsePhase
