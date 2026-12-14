@@ -255,7 +255,7 @@ public class GetCensusJourneyHandlerTests
             )
             .Returns(
                 Result.Failure<GetCensusJourneyContentResponse>(
-                    Error.NotFound("Collect.GuidanceNotFound", "No guidance content was found")
+                    Error.NotFound("Guidance.NotFound", "No guidance content was found")
                 )
             );
         var handler = CreateHandler();

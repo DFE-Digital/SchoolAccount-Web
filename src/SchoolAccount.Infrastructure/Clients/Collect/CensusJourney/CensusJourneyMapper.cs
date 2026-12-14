@@ -1,4 +1,5 @@
 using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
+using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel.Authentication;
 
 namespace SchoolAccount.Infrastructure.Clients.Collect.CensusJourney;
@@ -21,7 +22,7 @@ public static class CensusJourneyMapper
 
     public static GetCensusJourneyContentResponse ToResponse(
         GetCensusJourneyApiResponse apiResponse,
-        GetCensusJourneyGuidanceContainerResponse guidanceContent
+        GuidanceContent guidanceContent
     )
     {
         return new GetCensusJourneyContentResponse
@@ -51,13 +52,12 @@ public static class CensusJourneyMapper
                 })
                 .ToList(),
             StepByStep = guidanceContent
-                .Steps.OrderBy(step => step.Order)
-                .Select(step => new StepByStep
+                .Steps.Select(step => new StepByStep
                 {
                     Order = step.Order,
                     Key = step.Key,
                     Title = step.Title,
-                    Body = step.Body.Content,
+                    Body = step.Body,
                 })
                 .ToList(),
             CallToAction = new CallToAction

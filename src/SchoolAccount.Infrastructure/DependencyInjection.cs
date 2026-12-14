@@ -1,6 +1,7 @@
 using Azure.Core;
 using Azure.Data.Tables;
 using Azure.Identity;
+using Azure.Storage.Blobs;
 using Dfe.TramsDataApi.Client.Extensions;
 using GovUK.Dfe.AcademiesApi.Client;
 using GovUK.Dfe.AcademiesApi.Client.Contracts;
@@ -12,8 +13,8 @@ using SchoolAccount.Application.Abstractions.Clients;
 using SchoolAccount.Infrastructure.Clients.Academies;
 using SchoolAccount.Infrastructure.Clients.Azure;
 using SchoolAccount.Infrastructure.Clients.Collect;
+using SchoolAccount.Infrastructure.Clients.Guidance;
 using SchoolAccount.Infrastructure.Config;
-using SchoolAccount.SharedKernel;
 
 namespace SchoolAccount.Infrastructure;
 
@@ -26,6 +27,7 @@ public static class DependencyInjection
     {
         services.AddServices().AddHealthChecks();
         services.AddCollectApiClient(configuration);
+        services.AddGuidanceClient(configuration);
         services.AddAcademiesApi(configuration);
         services.AddAzureTableClient(configuration);
 
@@ -57,13 +59,20 @@ public static class DependencyInjection
                 client.BaseAddress = new Uri(config.CollectApiUrl);
             }
         );
+    }
 
+    private static void AddGuidanceClient(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
+    {
         services
             .AddOptions<GuidanceConfig>()
             .Bind(configuration.GetSection(GuidanceConfig.SectionName));
 
         services.AddSingleton<TokenCredential>(new DefaultAzureCredential());
-        services.AddSingleton<IGuidanceBlobClientFactory, GuidanceBlobClientFactory>();
+        services.AddSingleton(new BlobClientOptions());
+        services.AddSingleton<IGuidanceClient, BlobStorageGuidanceClient>();
     }
 
     private static void AddAcademiesApi(
