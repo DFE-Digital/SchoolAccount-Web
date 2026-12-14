@@ -1,8 +1,9 @@
+using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
 
 namespace SchoolAccount.Application.Features.Collect.Actions.GetAction;
 
-public class GetActionResponse
+public record GetActionResponse
 {
     public string ActionName { get; init; }
 
@@ -13,6 +14,9 @@ public class GetActionResponse
     public ActionState CurrentState { get; init; }
 
     public bool Interested { get; init; }
+
+    // Set by the handler from the guidance URL; the Collect API doesn't return it
+    public GuidanceContent? Guidance { get; init; }
 }
 
 public class GetActionResponsePhase
