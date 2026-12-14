@@ -94,9 +94,9 @@ public class CollectApiClientTests : IDisposable
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
-        var censusStatus = result.Value.ShouldHaveSingleItem();
+        var actionStatus = result.Value.ShouldHaveSingleItem();
 
-        censusStatus.ShouldSatisfyAllConditions(
+        actionStatus.ShouldSatisfyAllConditions(
             status => status.Id.ShouldBe("123"),
             status => status.SchoolName.ShouldBe("Test School"),
             status => status.Interesting.ShouldBeTrue(),

@@ -63,7 +63,7 @@ public class GetActionStatusesResponseBuilder
 
     public static readonly Error FetchFailed = Error.Failure(
         "ActionStatuses.Test",
-        "Census statuses could not be fetched"
+        "Action statuses could not be fetched"
     );
 
     public static Result<List<GetActionStatusesResponse>> AsFailure(Error? error = null)

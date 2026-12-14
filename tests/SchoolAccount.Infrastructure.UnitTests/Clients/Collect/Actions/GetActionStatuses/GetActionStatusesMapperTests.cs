@@ -15,7 +15,7 @@ public class GetActionStatusesMapperTests
     ];
 
     [Fact]
-    public void An_organisations_status_is_mapped_to_a_census_status()
+    public void An_organisations_status_is_mapped_to_an_action_status()
     {
         // Arrange
         var octoberThird2026 = new DateTime(2026, 10, 03, 2, 0, 0, DateTimeKind.Utc);
@@ -29,10 +29,10 @@ public class GetActionStatusesMapperTests
         };
 
         // Act
-        var censusStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
+        var actionStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
 
         // Assert
-        censusStatus.ShouldSatisfyAllConditions(
+        actionStatus.ShouldSatisfyAllConditions(
             response => response.Id.ShouldBe("second-org-id"),
             response => response.SchoolName.ShouldBe("Second School"),
             response => response.Interesting.ShouldBeTrue(),
@@ -55,10 +55,10 @@ public class GetActionStatusesMapperTests
         };
 
         // Act
-        var censusStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
+        var actionStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
 
         // Assert
-        var action = censusStatus.Actions.ShouldHaveSingleItem();
+        var action = actionStatus.Actions.ShouldHaveSingleItem();
         action.ShouldSatisfyAllConditions(
             mapped => mapped.Status.Name.ShouldBe("Unavailable"),
             mapped => mapped.Errors.ShouldBeNull(),
@@ -78,11 +78,11 @@ public class GetActionStatusesMapperTests
         };
 
         // Act
-        var censusStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
+        var actionStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
 
         // Assert
-        censusStatus.Interesting.ShouldBeFalse();
-        censusStatus.Actions.ShouldBeEmpty();
+        actionStatus.Interesting.ShouldBeFalse();
+        actionStatus.Actions.ShouldBeEmpty();
     }
 
     [Fact]
@@ -96,10 +96,10 @@ public class GetActionStatusesMapperTests
         };
 
         // Act
-        var censusStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
+        var actionStatus = GetActionStatusesMapper.ToResponse(status, _actionId, _organisations);
 
         // Assert
-        censusStatus.SchoolName.ShouldBeEmpty();
+        actionStatus.SchoolName.ShouldBeEmpty();
     }
 
     [Fact]

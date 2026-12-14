@@ -43,7 +43,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     }
 
     [Fact]
-    public async Task The_action_id_in_the_url_is_passed_to_the_census_journey_query()
+    public async Task The_action_id_in_the_url_is_passed_to_the_action_query()
     {
         // Arrange
         _featureFlags.Disable(FeatureFlags.CensusClosure);
