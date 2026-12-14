@@ -51,13 +51,13 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             .Returns(AGetCensusJourneyResponse().AsSuccess());
 
         // Act
-        await _client.GetAsync("/Journey/TestCensus_Action", _cancellationToken);
+        await _client.GetAsync("/Journey/Test-Census_Action", _cancellationToken);
 
         // Assert
         await _getCensusJourneyHandler
             .Received(1)
             .Handle(
-                Arg.Is<GetCensusJourneyQuery>(query => query.ActionId == "TestCensus_Action"),
+                Arg.Is<GetCensusJourneyQuery>(query => query.ActionId == "Test-Census_Action"),
                 Arg.Any<CancellationToken>()
             );
     }
@@ -97,7 +97,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     [InlineData("Unknown%0AAction")]
     [InlineData("SchoolCensus2026_Autumn%0A")]
     [InlineData("Unknown%20Action")]
-    [InlineData("Unknown-Action")]
+    [InlineData("Unknown%3CAction")]
     public async Task An_action_id_with_other_characters_shows_the_not_found_page(string actionId)
     {
         // Act
