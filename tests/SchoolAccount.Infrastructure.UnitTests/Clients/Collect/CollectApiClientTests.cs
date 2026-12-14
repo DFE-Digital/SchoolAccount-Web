@@ -1,8 +1,13 @@
 using System.Net;
 using System.Text;
+using Azure;
+using Azure.Core.Pipeline;
+using Azure.Storage.Blobs;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
+using NSubstitute;
 using RichardSzalay.MockHttp;
+using SchoolAccount.Infrastructure.Clients.Azure;
 using SchoolAccount.Infrastructure.Clients.Collect;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
@@ -50,7 +55,8 @@ public class CollectApiClientTests : IDisposable
         }
         """;
 
-    private const string _guidanceUrl = "https://guidance.example.com/SchoolCensus2026_Autumn.json";
+    private const string _guidanceUrl =
+        "https://guidance.example.com/schoolaccount-guidance-content/SchoolCensus2026_Autumn.json";
 
     private const string _guidanceContentResponse = """
         {
@@ -80,6 +86,8 @@ public class CollectApiClientTests : IDisposable
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
     private readonly FakeLogger<CollectApiClient> _logger = new();
     private readonly MockHttpMessageHandler _mockHttp = new();
+    private readonly IGuidanceBlobClientFactory _guidanceBlobClientFactory =
+        Substitute.For<IGuidanceBlobClientFactory>();
 
     public void Dispose()
     {
@@ -405,7 +413,7 @@ public class CollectApiClientTests : IDisposable
             .When(HttpMethod.Post, $"{_baseAddress}{_censusJourneyEndpoint}")
             .Respond(Json, """{ "status": { "label": "Not Started" } }""");
         _mockHttp.When(HttpMethod.Get, _guidanceUrl).Respond(Json, _guidanceContentResponse);
-        var client = new CollectApiClient(CreateHttpClient(), _logger);
+        var client = CreateClient();
 
         // Act
         var result = await client.GetCensusJourneyContent(
@@ -447,7 +455,7 @@ public class CollectApiClientTests : IDisposable
             .When(HttpMethod.Post, $"{_baseAddress}{_censusJourneyEndpoint}")
             .Respond(Json, """{ "status": { "label": "Not Started" } }""");
         _mockHttp.When(HttpMethod.Get, _guidanceUrl).Respond(Json, guidanceContent);
-        var client = new CollectApiClient(CreateHttpClient(), _logger);
+        var client = CreateClient();
 
         // Act
         var result = await client.GetCensusJourneyContent(
@@ -467,7 +475,7 @@ public class CollectApiClientTests : IDisposable
     public async Task Census_journey_content_without_a_guidance_url_fails_and_is_logged()
     {
         // Arrange
-        var client = new CollectApiClient(CreateHttpClient(), _logger);
+        var client = CreateClient();
 
         // Act
         var act = async () =>
@@ -497,7 +505,7 @@ public class CollectApiClientTests : IDisposable
             .When(HttpMethod.Post, $"{_baseAddress}{_censusJourneyEndpoint}")
             .Respond(Json, """{ "status": { "label": "Not Started" } }""");
         _mockHttp.When(HttpMethod.Get, _guidanceUrl).Respond(NotFound);
-        var client = new CollectApiClient(CreateHttpClient(), _logger);
+        var client = CreateClient();
 
         // Act
         var result = await client.GetCensusJourneyContent(
@@ -520,14 +528,14 @@ public class CollectApiClientTests : IDisposable
     }
 
     [Fact]
-    public async Task A_failed_guidance_request_fails_and_is_logged()
+    public async Task A_failed_guidance_request_fails()
     {
         // Arrange
         _mockHttp
             .When(HttpMethod.Post, $"{_baseAddress}{_censusJourneyEndpoint}")
             .Respond(Json, """{ "status": { "label": "Not Started" } }""");
         _mockHttp.When(HttpMethod.Get, _guidanceUrl).Respond(Forbidden);
-        var client = new CollectApiClient(CreateHttpClient(), _logger);
+        var client = CreateClient();
 
         // Act
         var act = async () =>
@@ -541,11 +549,8 @@ public class CollectApiClientTests : IDisposable
             );
 
         // Assert
-        await act.ShouldThrowAsync<HttpRequestException>();
-        _logger.LatestRecord.ShouldSatisfyAllConditions(
-            log => log.Level.ShouldBe(LogLevel.Error),
-            log => log.GetStructuredStateValue("RequestUri").ShouldBe(_guidanceUrl)
-        );
+        var exception = await act.ShouldThrowAsync<RequestFailedException>();
+        exception.Status.ShouldBe((int)Forbidden);
     }
 
     [Fact]
@@ -626,7 +631,7 @@ public class CollectApiClientTests : IDisposable
                 };
             });
 
-        var client = new CollectApiClient(CreateHttpClient(), _logger);
+        var client = CreateClient();
 
         // Act
         await client.GetAction(
@@ -662,7 +667,7 @@ public class CollectApiClientTests : IDisposable
             .Expect(HttpMethod.Post, $"{_baseAddress}/actions/action%20id")
             .Respond(OK, Json, _validActionResponse);
 
-        var client = new CollectApiClient(CreateHttpClient(), _logger);
+        var client = CreateClient();
 
         // Act
         await client.GetAction("action id", string.Empty, string.Empty, [], _cancellationToken);
@@ -798,7 +803,23 @@ public class CollectApiClientTests : IDisposable
             .When(HttpMethod.Post, $"{_baseAddress}{endpoint}")
             .Respond(statusCode, mediaType, content);
 
-        return new CollectApiClient(CreateHttpClient(), _logger);
+        return CreateClient();
+    }
+
+    private CollectApiClient CreateClient()
+    {
+        // The guidance blob is read through the same mock handler as the Collect API
+        _guidanceBlobClientFactory
+            .Create(Arg.Any<Uri>())
+            .Returns(call => new BlobClient(
+                call.Arg<Uri>(),
+                new BlobClientOptions
+                {
+                    Transport = new HttpClientTransport(_mockHttp.ToHttpClient()),
+                }
+            ));
+
+        return new CollectApiClient(CreateHttpClient(), _guidanceBlobClientFactory, _logger);
     }
 
     private HttpClient CreateHttpClient()

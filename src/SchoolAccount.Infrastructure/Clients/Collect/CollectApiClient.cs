@@ -1,12 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Azure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using SchoolAccount.Application.Abstractions.Clients;
 using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.Application.Features.Collect.CensusStatuses;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
+using SchoolAccount.Infrastructure.Clients.Azure;
 using SchoolAccount.Infrastructure.Clients.Collect.Actions.GetAction;
 using SchoolAccount.Infrastructure.Clients.Collect.CensusJourney;
 using SchoolAccount.Infrastructure.Clients.Collect.CensusStatuses;
@@ -16,9 +18,16 @@ using static System.Net.Mime.MediaTypeNames.Application;
 
 namespace SchoolAccount.Infrastructure.Clients.Collect;
 
-public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiClient> logger)
-    : ICollectApiClient
+public sealed class CollectApiClient(
+    HttpClient httpClient,
+    IGuidanceBlobClientFactory guidanceBlobClientFactory,
+    ILogger<CollectApiClient> logger
+) : ICollectApiClient
 {
+    private static readonly JsonSerializerOptions _guidanceJsonOptions = new(
+        JsonSerializerDefaults.Web
+    );
+
     private const string _actionsBasePath = "/actions";
 
     public async Task<Result<List<GetCensusStatusesResponse>>> GetCensusStatuses(
@@ -105,11 +114,23 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
             throw new Exception("Response from Collect API was empty");
         }
 
-        using var contentResponse = await httpClient.GetAsync(guidanceUrl, cancellationToken);
+        GetCensusJourneyGuidanceContainerResponse? guidanceContent;
 
-        if (contentResponse.StatusCode == HttpStatusCode.NotFound)
+        try
+        {
+            var guidanceBlob = guidanceBlobClientFactory.Create(guidanceUrl);
+            var download = await guidanceBlob.DownloadContentAsync(cancellationToken);
+
+            guidanceContent =
+                download.Value.Content.ToObjectFromJson<GetCensusJourneyGuidanceContainerResponse>(
+                    _guidanceJsonOptions
+                );
+        }
+        catch (RequestFailedException exception)
+            when (exception.Status == (int)HttpStatusCode.NotFound)
         {
             logger.LogWarning(
+                exception,
                 "No guidance content for action {ActionId} was found at {RequestUri}",
                 actionId,
                 guidanceUrl
@@ -122,21 +143,6 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
                 )
             );
         }
-
-        if (!contentResponse.IsSuccessStatusCode)
-        {
-            logger.LogError(
-                "Request to {RequestUri} failed with {StatusCode}",
-                guidanceUrl,
-                contentResponse.StatusCode
-            );
-            contentResponse.EnsureSuccessStatusCode();
-        }
-
-        var guidanceContent =
-            await contentResponse.Content.ReadFromJsonAsync<GetCensusJourneyGuidanceContainerResponse>(
-                cancellationToken
-            );
 
         if (guidanceContent is null)
         {
