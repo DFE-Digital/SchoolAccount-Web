@@ -1,5 +1,5 @@
 using GovUK.Dfe.AcademiesApi.Client.Contracts;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
+using SchoolAccount.Application.Features.Academies;
 using Shouldly;
 using static SchoolAccount.Infrastructure.Clients.Academies.GetAcademies.GetAcademiesMapper;
 using static SchoolAccount.Infrastructure.UnitTests.Common.Builders.Clients.Academies.GetAcademies.EstablishmentDtoBuilder;

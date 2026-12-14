@@ -1,4 +1,4 @@
-namespace SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
+namespace SchoolAccount.Application.Features.Academies;
 
 public record GetAcademyTrustResponse
 {

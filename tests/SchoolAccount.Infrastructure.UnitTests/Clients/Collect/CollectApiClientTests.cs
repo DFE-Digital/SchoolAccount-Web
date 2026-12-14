@@ -2,10 +2,7 @@ using System.Net;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
-using NSubstitute;
 using RichardSzalay.MockHttp;
-using SchoolAccount.Application.Abstractions.Clients;
-using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.Infrastructure.Clients.Collect;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
@@ -21,7 +18,6 @@ public class CollectApiClientTests : IDisposable
     private const string _nullResponse = "null";
 
     private const string _statusesEndpoint = "/actions/test-action-id/statuses";
-    private const string _censusJourneyEndpoint = "/census/test-action-id";
     private const string _actionId = "test-action-id";
     private const string _actionEndpoint = "/actions/test-action-id";
 
@@ -53,13 +49,9 @@ public class CollectApiClientTests : IDisposable
         }
         """;
 
-    private const string _guidanceUrl =
-        "https://guidance.example.com/schoolaccount-guidance-content/SchoolCensus2026_Autumn.json";
-
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
     private readonly FakeLogger<CollectApiClient> _logger = new();
     private readonly MockHttpMessageHandler _mockHttp = new();
-    private readonly IGuidanceClient _guidanceClient = Substitute.For<IGuidanceClient>();
 
     public void Dispose()
     {
@@ -287,182 +279,6 @@ public class CollectApiClientTests : IDisposable
         // Assert
         act.ShouldThrow<HttpRequestException>();
         _logger.Collector.Count.ShouldBe(0);
-    }
-
-    [Fact]
-    public async Task A_census_journey_validation_error_response_fails_the_request()
-    {
-        // Arrange
-        var client = ClientRespondingWith(
-            BadRequest,
-            ProblemJson,
-            _validValidationErrorResponse,
-            _censusJourneyEndpoint
-        );
-
-        // Act
-        var act = async () =>
-            await client.GetCensusJourneyContent(
-                _actionId,
-                new Uri(_guidanceUrl),
-                string.Empty,
-                string.Empty,
-                [],
-                _cancellationToken
-            );
-
-        // Assert
-        await act.ShouldThrowAsync<HttpRequestException>();
-    }
-
-    [Fact]
-    public async Task Census_journey_validation_errors_are_logged_against_the_census_journey_endpoint()
-    {
-        // Arrange
-        var client = ClientRespondingWith(
-            BadRequest,
-            ProblemJson,
-            _validValidationErrorResponse,
-            _censusJourneyEndpoint
-        );
-
-        // Act
-        await Should.ThrowAsync<HttpRequestException>(() =>
-            client.GetCensusJourneyContent(
-                _actionId,
-                new Uri(_guidanceUrl),
-                string.Empty,
-                string.Empty,
-                [],
-                _cancellationToken
-            )
-        );
-
-        // Assert
-        var record = _logger.Collector.GetSnapshot().ShouldHaveSingleItem();
-
-        record.ShouldSatisfyAllConditions(
-            log => log.Level.ShouldBe(LogLevel.Error),
-            log => log.GetStructuredStateValue("RequestUri").ShouldBe(_censusJourneyEndpoint),
-            log => log.GetStructuredStateValue("ValidationErrorCount").ShouldBe("1")
-        );
-    }
-
-    [Fact]
-    public async Task An_empty_census_journey_response_fails_the_request_and_is_logged()
-    {
-        // Arrange
-        var client = ClientRespondingWith(Accepted, Json, _nullResponse, _censusJourneyEndpoint);
-
-        // Act
-        var act = async () =>
-            await client.GetCensusJourneyContent(
-                _actionId,
-                new Uri(_guidanceUrl),
-                string.Empty,
-                string.Empty,
-                [],
-                _cancellationToken
-            );
-
-        // Assert
-        await act.ShouldThrowAsync<Exception>();
-        _logger.Collector.Count.ShouldBe(1);
-        _logger.ShouldSatisfyAllConditions(
-            logger => logger.LatestRecord.Level.ShouldBe(LogLevel.Error),
-            logger =>
-                logger.LatestRecord.Message.ShouldContain(
-                    $"Response from {_censusJourneyEndpoint} was empty"
-                )
-        );
-    }
-
-    [Fact]
-    public async Task Census_journey_content_is_built_from_the_guidance()
-    {
-        // Arrange
-        _mockHttp
-            .When(HttpMethod.Post, $"{_baseAddress}{_censusJourneyEndpoint}")
-            .Respond(Json, """{ "status": { "label": "Not Started" } }""");
-        _guidanceClient
-            .GetGuidance(new Uri(_guidanceUrl), _cancellationToken)
-            .Returns(CreateGuidanceContent());
-        var client = CreateClient();
-
-        // Act
-        var result = await client.GetCensusJourneyContent(
-            _actionId,
-            new Uri(_guidanceUrl),
-            string.Empty,
-            string.Empty,
-            [],
-            _cancellationToken
-        );
-
-        // Assert
-        result.Value.ShouldSatisfyAllConditions(
-            content => content.Title.ShouldBe("Autumn school census"),
-            content => content.Status.ShouldBe("Not Started"),
-            content => content.UnderstandStatuses.ShouldHaveSingleItem().Name.ShouldBe("No_Data"),
-            content => content.CallToAction.Label.ShouldBe("Go to COLLECT"),
-            content => content.StepByStep.ShouldHaveSingleItem().Key.ShouldBe("check-census-dates"),
-            content =>
-                content.StepByStep[0].Body.ShouldBe("<p>There are two important dates to know.</p>")
-        );
-    }
-
-    [Fact]
-    public async Task A_guidance_failure_is_returned_as_a_failure()
-    {
-        // Arrange
-        var error = Error.NotFound("Guidance.NotFound", "No guidance content was found");
-        _mockHttp
-            .When(HttpMethod.Post, $"{_baseAddress}{_censusJourneyEndpoint}")
-            .Respond(Json, """{ "status": { "label": "Not Started" } }""");
-        _guidanceClient
-            .GetGuidance(new Uri(_guidanceUrl), _cancellationToken)
-            .Returns(Result.Failure<GuidanceContent>(error));
-        var client = CreateClient();
-
-        // Act
-        var result = await client.GetCensusJourneyContent(
-            _actionId,
-            new Uri(_guidanceUrl),
-            string.Empty,
-            string.Empty,
-            [],
-            _cancellationToken
-        );
-
-        // Assert
-        result.IsFailure.ShouldBeTrue();
-        result.Error.ShouldBe(error);
-    }
-
-    [Fact]
-    public async Task Census_journey_content_without_a_guidance_url_fails_and_is_logged()
-    {
-        // Arrange
-        var client = CreateClient();
-
-        // Act
-        var act = async () =>
-            await client.GetCensusJourneyContent(
-                _actionId,
-                null,
-                string.Empty,
-                string.Empty,
-                [],
-                _cancellationToken
-            );
-
-        // Assert
-        await act.ShouldThrowAsync<Exception>();
-        _logger.LatestRecord.ShouldSatisfyAllConditions(
-            log => log.Level.ShouldBe(LogLevel.Error),
-            log => log.Message.ShouldContain("No guidance URL"),
-            log => log.GetStructuredStateValue("ActionId").ShouldBe(_actionId)
-        );
     }
 
     [Fact]
@@ -697,46 +513,7 @@ public class CollectApiClientTests : IDisposable
 
     private CollectApiClient CreateClient()
     {
-        return new CollectApiClient(CreateHttpClient(), _guidanceClient, _logger);
-    }
-
-    private static GuidanceContent CreateGuidanceContent()
-    {
-        return new GuidanceContent
-        {
-            Title = "Autumn school census",
-            Caption = "Complete your census return",
-            Overview = "The school census collects pupil and school data.",
-            UnderstandStatuses =
-            [
-                new GuidanceUnderstandStatus
-                {
-                    Name = "No_Data",
-                    Description = "Nothing has been uploaded to COLLECT yet.",
-                },
-            ],
-            SupportService = new GuidanceSupportService
-            {
-                Title = "Get help with the Autumn school census",
-                Description = "Contact the Autumn school census team (opens in new tab)",
-                Url = new Uri("https://support.example.com"),
-            },
-            CallToAction = new GuidanceCallToAction
-            {
-                Label = "Go to COLLECT",
-                Url = new Uri("https://collect.example.com"),
-            },
-            Steps =
-            [
-                new GuidanceStep
-                {
-                    Order = 1,
-                    Key = "check-census-dates",
-                    Title = "Check the census dates",
-                    Body = "<p>There are two important dates to know.</p>",
-                },
-            ],
-        };
+        return new CollectApiClient(CreateHttpClient(), _logger);
     }
 
     private HttpClient CreateHttpClient()

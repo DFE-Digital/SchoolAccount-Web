@@ -1,15 +1,15 @@
 using NSubstitute;
 using SchoolAccount.Application.Abstractions.Clients;
+using SchoolAccount.Application.Features.Academies;
 using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.Application.Features.Collect.CensusStatuses;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
 using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
 using SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction;
 using Shouldly;
-using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Collect.GetCensusJourney.Responses.GetAcademyEstablishmentResponseBuilder;
-using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Collect.GetCensusJourney.Responses.GetAcademyTrustResponseBuilder;
+using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Academies.GetAcademyEstablishmentResponseBuilder;
+using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Academies.GetAcademyTrustResponseBuilder;
 using static SchoolAccount.SharedKernel.Authentication.Organisation;
 using static SchoolAccount.TestCommon.Builders.Features.Collect.CensusStatuses.CensusStatusesResponseBuilder;
 

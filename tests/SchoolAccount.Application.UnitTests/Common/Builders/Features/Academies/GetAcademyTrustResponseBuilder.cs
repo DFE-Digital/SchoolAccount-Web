@@ -1,6 +1,6 @@
-using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
+using SchoolAccount.Application.Features.Academies;
 
-namespace SchoolAccount.Application.UnitTests.Common.Builders.Features.Collect.GetCensusJourney.Responses;
+namespace SchoolAccount.Application.UnitTests.Common.Builders.Features.Academies;
 
 public class GetAcademyTrustResponseBuilder
 {

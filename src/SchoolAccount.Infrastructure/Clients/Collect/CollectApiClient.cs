@@ -6,9 +6,7 @@ using Microsoft.Extensions.Logging;
 using SchoolAccount.Application.Abstractions.Clients;
 using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.Application.Features.Collect.CensusStatuses;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
 using SchoolAccount.Infrastructure.Clients.Collect.Actions.GetAction;
-using SchoolAccount.Infrastructure.Clients.Collect.CensusJourney;
 using SchoolAccount.Infrastructure.Clients.Collect.CensusStatuses;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
@@ -16,11 +14,8 @@ using static System.Net.Mime.MediaTypeNames.Application;
 
 namespace SchoolAccount.Infrastructure.Clients.Collect;
 
-public sealed class CollectApiClient(
-    HttpClient httpClient,
-    IGuidanceClient guidanceClient,
-    ILogger<CollectApiClient> logger
-) : ICollectApiClient
+public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiClient> logger)
+    : ICollectApiClient
 {
     private const string _actionsBasePath = "/actions";
 
@@ -62,57 +57,6 @@ public sealed class CollectApiClient(
                 CensusStatusMapper.ToResponse(status, content.ActionId, organisations)
             )
             .ToList();
-    }
-
-    public async Task<Result<GetCensusJourneyContentResponse>> GetCensusJourneyContent(
-        string actionId,
-        Uri? guidanceUrl,
-        string id,
-        string emailAddress,
-        IReadOnlyList<Organisation> organisations,
-        CancellationToken cancellationToken
-    )
-    {
-        if (guidanceUrl is null)
-        {
-            logger.LogError("No guidance URL was returned for action {ActionId}", actionId);
-
-            throw new Exception($"No guidance URL was returned for action {actionId}");
-        }
-
-        var censusEndpoint = $"/census/{Uri.EscapeDataString(actionId)}";
-        var request = CensusJourneyMapper.ToApiRequest(id, emailAddress, organisations);
-        using var response = await httpClient.PostAsJsonAsync(
-            censusEndpoint,
-            request,
-            cancellationToken
-        );
-
-        if (!response.IsSuccessStatusCode)
-        {
-            await LogProblem(response, censusEndpoint);
-            response.EnsureSuccessStatusCode();
-        }
-
-        var apiResponse = await response.Content.ReadFromJsonAsync<GetCensusJourneyApiResponse>(
-            cancellationToken
-        );
-
-        if (apiResponse is null)
-        {
-            logger.LogError("Response from {RequestUri} was empty", censusEndpoint);
-
-            throw new Exception("Response from Collect API was empty");
-        }
-
-        var guidanceResult = await guidanceClient.GetGuidance(guidanceUrl, cancellationToken);
-
-        if (guidanceResult.IsFailure)
-        {
-            return Result.Failure<GetCensusJourneyContentResponse>(guidanceResult.Error);
-        }
-
-        return CensusJourneyMapper.ToResponse(apiResponse, guidanceResult.Value);
     }
 
     public async Task<Result<GetActionResponse>> GetAction(
