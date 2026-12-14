@@ -1,5 +1,5 @@
 using NSubstitute;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney;
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.Application.Features.Feedback;
 using SchoolAccount.IntegrationTests.Common;
 using SchoolAccount.IntegrationTests.Common.Extensions;
@@ -9,7 +9,7 @@ using SchoolAccount.SharedKernel;
 using SchoolAccount.Web.Mvc.Infrastructure;
 using Shouldly;
 using static System.Net.HttpStatusCode;
-using static SchoolAccount.IntegrationTests.Common.Builders.Features.Collect.GetCensusJourney.Responses.GetCensusJourneyResponseBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction.GetActionResponseBuilder;
 using static SchoolAccount.TestCommon.Constants.UrlConstants;
 
 namespace SchoolAccount.IntegrationTests.Features.Feedback;
@@ -20,14 +20,14 @@ public class FeedbackPageTests : IClassFixture<SchoolAccountWebApplicationFactor
     private readonly HttpClient _authenticatedClient;
     private readonly TestFeatureFlags _featureFlags = new();
     private readonly FeedbackCommandHandler _feedbackCommandHandler = Stub.FeedbackCommandHandler();
-    private readonly CensusJourneyHandler _getCensusJourneyHandler = Stub.CensusJourneyHandler();
+    private readonly ActionHandler _getActionHandler = Stub.ActionHandler();
 
     public FeedbackPageTests(SchoolAccountWebApplicationFactory<Program> factory)
     {
         _authenticatedClient = factory.CreateAuthorisedClient(services =>
         {
             services.StubCommandHandler(_feedbackCommandHandler);
-            services.StubQueryHandler(_getCensusJourneyHandler);
+            services.StubQueryHandler(_getActionHandler);
             services.UseTestFeatureFlags(_featureFlags);
         });
     }
@@ -80,9 +80,9 @@ public class FeedbackPageTests : IClassFixture<SchoolAccountWebApplicationFactor
     )
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         using var formContent = FeedbackForm(string.Empty, returnUrl);
@@ -129,9 +129,9 @@ public class FeedbackPageTests : IClassFixture<SchoolAccountWebApplicationFactor
     public async Task The_feedback_section_is_shown_when_the_feature_flag_is_enabled()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var html = await _authenticatedClient.GetStringAsync(JourneyUrl, _cancellationToken);
@@ -145,9 +145,9 @@ public class FeedbackPageTests : IClassFixture<SchoolAccountWebApplicationFactor
     {
         // Arrange
         _featureFlags.Disable(FeatureFlags.FeedbackFooter);
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
 
         // Act
         var html = await _authenticatedClient.GetStringAsync(JourneyUrl, _cancellationToken);

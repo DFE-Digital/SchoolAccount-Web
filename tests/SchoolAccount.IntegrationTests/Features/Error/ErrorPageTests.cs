@@ -1,6 +1,6 @@
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney;
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.IntegrationTests.Common;
 using SchoolAccount.IntegrationTests.Common.Extensions;
 using SchoolAccount.IntegrationTests.Common.Pages;
@@ -16,12 +16,12 @@ public class ErrorPageTests : IClassFixture<SchoolAccountWebApplicationFactory<P
 {
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
     private readonly HttpClient _authenticatedClient;
-    private readonly CensusJourneyHandler _getCensusJourneyHandler = Stub.CensusJourneyHandler();
+    private readonly ActionHandler _getActionHandler = Stub.ActionHandler();
 
     public ErrorPageTests(SchoolAccountWebApplicationFactory<Program> factory)
     {
         _authenticatedClient = factory.CreateAuthorisedClient(services =>
-            services.StubQueryHandler(_getCensusJourneyHandler)
+            services.StubQueryHandler(_getActionHandler)
         );
     }
 
@@ -95,8 +95,8 @@ public class ErrorPageTests : IClassFixture<SchoolAccountWebApplicationFactory<P
     public async Task A_failure_while_loading_a_page_shows_the_service_error_page()
     {
         // Arrange
-        _getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new ApplicationException("Bang!"));
 
         // Act

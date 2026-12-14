@@ -1,4 +1,5 @@
-using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
+using SchoolAccount.Application.Features.Collect.CensusStatuses;
 using SchoolAccount.SharedKernel.Authentication;
 using SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
@@ -15,28 +16,33 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
 
     public JourneyViewModel Build(
         string? user,
-        GetCensusJourneyResponse getCensusJourneyResponse,
+        GetActionResponse action,
         Organisation organisation,
         bool isCensusClosed
     )
     {
+        var guidance = action.Guidance
+            ?? throw new InvalidOperationException("The action was returned without its guidance");
+
         return new JourneyViewModel
         {
             Organisation = organisation,
-            Title = getCensusJourneyResponse.Content.Title,
-            Caption = getCensusJourneyResponse.Content.Caption,
-            Overview = getCensusJourneyResponse.Content.Overview,
-            Status = _statusFormatter.FormatStatus(getCensusJourneyResponse.Content.Status),
-            ImportantDates = getCensusJourneyResponse
-                .Content.ImportantDates.OrderBy(date => date.Date)
+            Title = guidance.Title,
+            Caption = guidance.Caption,
+            Overview = guidance.Overview,
+            Status = _statusFormatter.FormatStatus(
+                GetOrganisationStatus(action.Statuses, organisation)
+            ),
+            ImportantDates = guidance
+                .ImportantDates.OrderBy(date => date.Date)
                 .Select(date => new ImportantDate
                 {
                     Label = date.Label,
                     FormattedDate = _dateFormatter.ToDayMonthNameAndYear(date.Date),
                 })
                 .ToList(),
-            UnderstandStatuses = getCensusJourneyResponse
-                .Content.UnderstandStatuses.Select(understandStatus => new UnderstandStatus
+            UnderstandStatuses = guidance
+                .UnderstandStatuses.Select(understandStatus => new UnderstandStatus
                 {
                     Name = understandStatus.Name,
                     Description = understandStatus.Description,
@@ -44,24 +50,24 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
                 .ToList(),
             SupportService = new SupportService
             {
-                Title = getCensusJourneyResponse.Content.SupportService.Title,
-                Description = getCensusJourneyResponse.Content.SupportService.Description,
-                Url = getCensusJourneyResponse.Content.SupportService.Url,
+                Title = guidance.SupportService.Title,
+                Description = guidance.SupportService.Description,
+                Url = guidance.SupportService.Url,
             },
             CallToAction = new CallToAction
             {
-                Label = getCensusJourneyResponse.Content.CallToAction.Label,
-                Url = getCensusJourneyResponse.Content.CallToAction.Url,
+                Label = guidance.CallToAction.Label,
+                Url = guidance.CallToAction.Url,
             },
             Steps = StepByStepViewModelCollection
                 .Create("Journey:StepByStep")
-                .AddSteps(getCensusJourneyResponse.Content.StepByStep),
+                .AddSteps(guidance.Steps),
             MatSchoolsStatuses = !organisation.IsEstablishment
                 ? new MultipleSchoolsStatusTableViewModel
                 {
                     OrganisationName = organisation.Name,
-                    SchoolStatuses = getCensusJourneyResponse
-                        .SchoolStatuses.SelectMany(a =>
+                    SchoolStatuses = action
+                        .Statuses.SelectMany(a =>
                             a.Actions.Select(x => new SchoolStatus
                             {
                                 Name = a.SchoolName,
@@ -78,6 +84,20 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
                 : null,
             IsCensusClosed = isCensusClosed,
         };
+    }
+
+    // A single school sends only itself to the statuses endpoint, so its status is its own entry
+    private static string GetOrganisationStatus(
+        IReadOnlyList<GetCensusStatusesResponse> statuses,
+        Organisation organisation
+    )
+    {
+        var organisationStatus = statuses
+            .Where(status => status.Id == organisation.Id)
+            .SelectMany(status => status.Actions)
+            .FirstOrDefault();
+
+        return organisationStatus?.Status.Name ?? StatusFormatter.CollectUnavailableStatus;
     }
 
     private string CalculateLastUpdated(DateTime updatedAt, bool isCensusClosed)

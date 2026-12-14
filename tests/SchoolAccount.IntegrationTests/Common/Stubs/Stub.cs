@@ -1,8 +1,7 @@
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using SchoolAccount.Application.Abstractions.Messaging;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.Application.Features.Feedback;
 
 namespace SchoolAccount.IntegrationTests.Common.Stubs;
@@ -14,9 +13,9 @@ namespace SchoolAccount.IntegrationTests.Common.Stubs;
 /// </summary>
 public static class Stub
 {
-    public static CensusJourneyHandler CensusJourneyHandler()
+    public static ActionHandler ActionHandler()
     {
-        return QueryHandler<GetCensusJourneyQuery, GetCensusJourneyResponse>();
+        return QueryHandler<GetActionQuery, GetActionResponse>();
     }
 
     public static FeedbackCommandHandler FeedbackCommandHandler()

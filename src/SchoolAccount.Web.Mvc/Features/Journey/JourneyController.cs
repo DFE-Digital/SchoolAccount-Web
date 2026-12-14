@@ -2,8 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.FeatureManagement;
 using SchoolAccount.Application.Abstractions.Messaging;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney;
-using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.Web.Mvc.Infrastructure;
 
@@ -13,7 +12,7 @@ namespace SchoolAccount.Web.Mvc.Features.Journey;
 [Authorize]
 public class JourneyController(
     IUserContext userContext,
-    IQueryHandler<GetCensusJourneyQuery, GetCensusJourneyResponse> getCensusJourneyHandler,
+    IQueryHandler<GetActionQuery, GetActionResponse> getActionHandler,
     IFeatureManager featureManager,
     TimeProvider timeProvider
 ) : Controller
@@ -35,7 +34,7 @@ public class JourneyController(
     {
         var isCensusClosed = await featureManager.IsEnabledAsync(FeatureFlags.CensusClosure);
 
-        var query = new GetCensusJourneyQuery
+        var query = new GetActionQuery
         {
             ActionId = actionId,
             Id = userContext.Id!,
@@ -43,20 +42,24 @@ public class JourneyController(
             Organisation = userContext.Organisation!,
         };
 
-        var getCensusJourneyResponse = await getCensusJourneyHandler.Handle(
-            query,
-            cancellationToken
-        );
+        var actionResult = await getActionHandler.Handle(query, cancellationToken);
 
-        if (getCensusJourneyResponse.Error.Type == ErrorType.NotFound)
+        if (actionResult.IsFailure)
         {
-            return NotFound();
+            if (actionResult.Error.Type == ErrorType.NotFound)
+            {
+                return NotFound();
+            }
+
+            throw new InvalidOperationException(
+                $"Action {actionId} could not be loaded: {actionResult.Error.Code}"
+            );
         }
 
         var builder = new JourneyViewModelBuilder(timeProvider);
         var journeyViewModel = builder.Build(
             userContext.Name,
-            getCensusJourneyResponse.Value,
+            actionResult.Value,
             userContext.Organisation!,
             isCensusClosed
         );

@@ -6,11 +6,17 @@ namespace SchoolAccount.TestCommon.Builders.Features.Collect.CensusStatuses;
 public class CensusStatusesResponseBuilder
 {
     private readonly List<CensusAction> _actions = [];
-    private readonly string _id = "Test-id";
+    private string _id = "Test-id";
     private string _name = "Test School";
     private readonly bool _interesting = true;
 
     public static CensusStatusesResponseBuilder ACensusStatusResponse() => new();
+
+    public CensusStatusesResponseBuilder WithId(string id)
+    {
+        _id = id;
+        return this;
+    }
 
     public CensusStatusesResponseBuilder WithName(string name)
     {
