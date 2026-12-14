@@ -36,6 +36,52 @@ A good name answers: *what does the system do, and when?*
 
 ---
 
+## One nested class per method under test
+
+When a class has more than one method under test, group the tests for each method in a nested class named after that
+method. The outer class is named after the class under test:
+
+```csharp
+public static class DateFormatterTests
+{
+    private static readonly DateTimeOffset _now = new(2026, 6, 10, 12, 0, 0, TimeSpan.Zero);
+
+    public class ToDayMonthNameAndYear
+    {
+        [Fact]
+        public void Formats_a_date_with_the_full_month_name()
+        {
+            // ...
+        }
+    }
+
+    public class ToDaysAgo
+    {
+        [Fact]
+        public void Returns_today_for_a_date_earlier_the_same_day()
+        {
+            // ...
+        }
+    }
+}
+```
+
+Test Explorer and test results then read as class, method, then behaviour
+(`DateFormatterTests+ToDaysAgo.Returns_today_for_a_date_earlier_the_same_day`), so a failure shows straight away which
+method broke.
+
+- Name the nested class exactly after the method. Put all overloads of a method in the same nested class.
+- Don't repeat the method name in the test names; the nested class already provides it.
+- Make nested classes `public`, or xUnit will not discover them.
+- Keep constants and helpers shared across methods on the outer class as `private static` members, which the nested
+  classes can use. Make the outer class `static` when that is all it holds. Dependencies such as substitutes belong in
+  the nested class that uses them.
+
+When the class under test has a single method under test, such as a handler's `Handle`, leave the tests at the top
+level of the test class. A nested class would add nothing the outer class name doesn't already say.
+
+---
+
 ## Structure: Arrange, Act, Assert
 
 Follow the AAA pattern. Use comments to mark each section:
@@ -56,7 +102,8 @@ public void Laestab_is_separated_into_localAuthorityCode_and_establishmentNumber
 }
 ```
 
-Use and ampersand when joining two stages together i.e when the Act is a single expression, Act and Assert can be combined on one line:
+When the Act is a single expression, Act and Assert can be combined into one step. Join the two stage names with an
+ampersand in the comment (`// Act & Assert`):
 
 ```csharp
 [Fact]
@@ -97,7 +144,7 @@ Assertions should never be skipped by null-conditional calls such as `?.ShouldBe
 
 ```csharp
 // Good
-context.Organisation.EstablishmentNumber!.ShouldBe("2091");
+context.Organisation.ShouldNotBeNull().EstablishmentNumber.ShouldBe("2091");
 
 // Avoid
 context.Organisation.EstablishmentNumber?.ShouldBe("2091");
@@ -124,12 +171,12 @@ var localAuthority = organisation.LocalAuthority.ShouldNotBeNull();
 
 context.ShouldSatisfyAllConditions(
     user => user.IsAuthenticated.ShouldBeTrue(),
-    user => user.GivenName.ShouldBe(givenName),
+    user => user.GivenName.ShouldBe(givenName)
 );
 
 organisation.ShouldSatisfyAllConditions(
     org => org.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
-    org => org.Name.ShouldBe("East Herrington Primary Academy"),
+    org => org.Name.ShouldBe("East Herrington Primary Academy")
 );
 
 localAuthority.ShouldSatisfyAllConditions(
@@ -139,18 +186,15 @@ localAuthority.ShouldSatisfyAllConditions(
 
 // Avoid
 context.ShouldSatisfyAllConditions(
-            user => user.IsAuthenticated.ShouldBeTrue(),
-            user => user.GivenName.ShouldBe(givenName),
-            user => user.Organisation.ShouldNotBeNull(),
-            user => user.Organisation!.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
-            user => user.Organisation!.Name.ShouldBe("East Herrington Primary Academy"),
-            user => user.Organisation!.LocalAuthority.ShouldNotBeNull(),
-            user =>
-                user.Organisation!.LocalAuthority!.Id.ShouldBe(
-                    "502EF2E9-2CA6-4905-9BF7-E80695BD5717"
-                ),
-            user => user.Organisation!.LocalAuthority!.Code.ShouldBe("394")
-        );
+    user => user.IsAuthenticated.ShouldBeTrue(),
+    user => user.GivenName.ShouldBe(givenName),
+    user => user.Organisation.ShouldNotBeNull(),
+    user => user.Organisation!.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
+    user => user.Organisation!.Name.ShouldBe("East Herrington Primary Academy"),
+    user => user.Organisation!.LocalAuthority.ShouldNotBeNull(),
+    user => user.Organisation!.LocalAuthority!.Id.ShouldBe("502EF2E9-2CA6-4905-9BF7-E80695BD5717"),
+    user => user.Organisation!.LocalAuthority!.Code.ShouldBe("394")
+);
 ```
 
 ---
@@ -209,16 +253,16 @@ When a value is nullable, use the return value of Shouldly’s `ShouldNotBeNull(
 // Good
 var organisation = context.Organisation.ShouldNotBeNull();
 organisation.ShouldSatisfyAllConditions(
-            org => org.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
-            org => org.Name.ShouldBe("East Herrington Primary Academy"),
-        );
+    org => org.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
+    org => org.Name.ShouldBe("East Herrington Primary Academy")
+);
 
 // Avoid
 context.ShouldSatisfyAllConditions(
-            user => user.Organisation.ShouldNotBeNull(),
-            user => user.Organisation!.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
-            user => user.Organisation!.Name.ShouldBe("East Herrington Primary Academy"),
-        );
+    user => user.Organisation.ShouldNotBeNull(),
+    user => user.Organisation!.Id.ShouldBe("2E774B32-E4DB-445B-B915-736C777FF5A4"),
+    user => user.Organisation!.Name.ShouldBe("East Herrington Primary Academy")
+);
 ```
 
 From the above example the not null assertion happens on a variable which allows us to remove the `!` null suppression from within the `ShouldSatisfyAllConditions` block.
