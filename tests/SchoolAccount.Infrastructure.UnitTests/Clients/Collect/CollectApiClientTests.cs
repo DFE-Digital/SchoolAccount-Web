@@ -1,8 +1,11 @@
 using System.Net;
+using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using RichardSzalay.MockHttp;
 using SchoolAccount.Infrastructure.Clients.Collect;
+using SchoolAccount.SharedKernel;
+using SchoolAccount.SharedKernel.Authentication;
 using Shouldly;
 using static System.Net.HttpStatusCode;
 using static System.Net.Mime.MediaTypeNames.Application;
@@ -13,6 +16,8 @@ public class CollectApiClientTests : IDisposable
 {
     private const string _baseAddress = "http://localhost";
     private const string _nullResponse = "null";
+    private const string _actionId = "test-action-id";
+    private const string _actionEndpoint = "/actions/test-action-id";
 
     private const string _validValidationErrorResponse = """
         {
@@ -28,6 +33,19 @@ public class CollectApiClientTests : IDisposable
         """;
 
     private const string _invalidValidationErrorResponse = """ { "type": "invalid" """;
+
+    private const string _validActionResponse = """
+        {
+          "actionName": "Autumn School Census",
+          "timeline": [
+            { "key": "Open", "dateFrom": "2026-10-01T09:00:00+00:00" },
+            { "key": "Closed", "dateFrom": "2026-12-18T17:00:00+00:00" }
+          ],
+          "guidanceUrl": "https://example.com/guidance",
+          "currentState": "Open",
+          "interested": true
+        }
+        """;
 
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
     private readonly FakeLogger<CollectApiClient> _logger = new();
@@ -208,13 +226,253 @@ public class CollectApiClientTests : IDisposable
         _logger.Collector.Count.ShouldBe(0);
     }
 
+    [Fact]
+    public async Task An_action_is_mapped_from_the_api_response()
+    {
+        // Arrange
+        var client = ClientRespondingWith(OK, Json, _validActionResponse, _actionEndpoint);
+
+        // Act
+        var result = await client.GetAction(
+            _actionId,
+            string.Empty,
+            string.Empty,
+            [],
+            _cancellationToken
+        );
+
+        // Assert
+        result.IsSuccess.ShouldBeTrue();
+        result.Value.ShouldSatisfyAllConditions(
+            action => action.ActionName.ShouldBe("Autumn School Census"),
+            action => action.GuidanceUrl.ShouldBe(new Uri("https://example.com/guidance")),
+            action => action.CurrentState.ShouldBe(ActionState.Open),
+            action => action.Interested.ShouldBeTrue(),
+            action => action.Timeline.Count.ShouldBe(2),
+            action => action.Timeline[0].Key.ShouldBe("Open"),
+            action =>
+                action
+                    .Timeline[0]
+                    .DateFrom.ShouldBe(new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.Zero)),
+            action => action.Timeline[1].Key.ShouldBe("Closed")
+        );
+    }
+
+    [Theory]
+    [InlineData("Upcoming", ActionState.Upcoming)]
+    [InlineData("Familiarisation", ActionState.Familiarisation)]
+    [InlineData("Open", ActionState.Open)]
+    [InlineData("Closed", ActionState.Closed)]
+    public async Task Every_current_state_of_an_action_is_read(
+        string currentState,
+        ActionState expected
+    )
+    {
+        // Arrange
+        var responseBody = _validActionResponse.Replace(
+            "\"currentState\": \"Open\"",
+            $"\"currentState\": \"{currentState}\""
+        );
+        var client = ClientRespondingWith(OK, Json, responseBody, _actionEndpoint);
+
+        // Act
+        var result = await client.GetAction(
+            _actionId,
+            string.Empty,
+            string.Empty,
+            [],
+            _cancellationToken
+        );
+
+        // Assert
+        result.Value.CurrentState.ShouldBe(expected);
+    }
+
+    [Fact]
+    public async Task The_action_is_requested_with_a_post_carrying_the_user()
+    {
+        // Arrange
+        string? requestBody = null;
+        _mockHttp
+            .Expect(HttpMethod.Post, $"{_baseAddress}{_actionEndpoint}")
+            .Respond(async request =>
+            {
+                requestBody = await request.Content!.ReadAsStringAsync(_cancellationToken);
+                return new HttpResponseMessage(OK)
+                {
+                    Content = new StringContent(_validActionResponse, Encoding.UTF8, Json),
+                };
+            });
+
+        var client = new CollectApiClient(CreateHttpClient(), _logger);
+
+        // Act
+        await client.GetAction(
+            _actionId,
+            "test-user-id",
+            "test-user@example.com",
+            [
+                new Organisation
+                {
+                    Id = "test-org-id",
+                    Name = "Test School",
+                    Category = new Category { Id = "001", Name = "Establishment" },
+                },
+            ],
+            _cancellationToken
+        );
+
+        // Assert
+        _mockHttp.VerifyNoOutstandingExpectation();
+        requestBody
+            .ShouldNotBeNull()
+            .ShouldSatisfyAllConditions(
+                body => body.ShouldContain("\"email\":\"test-user@example.com\""),
+                body => body.ShouldContain("\"id\":\"test-org-id\"")
+            );
+    }
+
+    [Fact]
+    public async Task The_action_id_is_escaped_in_the_request_path()
+    {
+        // Arrange
+        _mockHttp
+            .Expect(HttpMethod.Post, $"{_baseAddress}/actions/action%20id")
+            .Respond(OK, Json, _validActionResponse);
+
+        var client = new CollectApiClient(CreateHttpClient(), _logger);
+
+        // Act
+        await client.GetAction("action id", string.Empty, string.Empty, [], _cancellationToken);
+
+        // Assert
+        _mockHttp.VerifyNoOutstandingExpectation();
+    }
+
+    [Fact]
+    public async Task Line_breaks_are_removed_from_the_action_id_before_it_is_logged()
+    {
+        // Arrange
+        var client = ClientRespondingWith(NotFound, ProblemJson, "{}", _actionEndpoint);
+
+        // Act
+        await client.GetAction(
+            $"test-action\r\n-id",
+            string.Empty,
+            string.Empty,
+            [],
+            _cancellationToken
+        );
+
+        // Assert
+        _logger
+            .Collector.GetSnapshot()
+            .ShouldHaveSingleItem()
+            .GetStructuredStateValue("ActionId")
+            .ShouldBe(_actionId);
+    }
+
+    [Fact]
+    public async Task An_unknown_action_is_returned_as_not_found_and_logged()
+    {
+        // Arrange
+        var client = ClientRespondingWith(NotFound, ProblemJson, "{}", _actionEndpoint);
+
+        // Act
+        var result = await client.GetAction(
+            _actionId,
+            string.Empty,
+            string.Empty,
+            [],
+            _cancellationToken
+        );
+
+        // Assert
+        result.IsFailure.ShouldBeTrue();
+        result.Error.Type.ShouldBe(ErrorType.NotFound);
+
+        var record = _logger.Collector.GetSnapshot().ShouldHaveSingleItem();
+        record.ShouldSatisfyAllConditions(
+            log => log.Level.ShouldBe(LogLevel.Warning),
+            log => log.GetStructuredStateValue("ActionId").ShouldBe(_actionId)
+        );
+    }
+
+    [Fact]
+    public async Task An_action_validation_error_response_fails_the_request()
+    {
+        // Arrange
+        var client = ClientRespondingWith(
+            BadRequest,
+            ProblemJson,
+            _validValidationErrorResponse,
+            _actionEndpoint
+        );
+
+        // Act
+        var act = async () =>
+            await client.GetAction(_actionId, string.Empty, string.Empty, [], _cancellationToken);
+
+        // Assert
+        await act.ShouldThrowAsync<HttpRequestException>();
+    }
+
+    [Fact]
+    public async Task Action_validation_errors_are_logged_against_the_action_endpoint()
+    {
+        // Arrange
+        var client = ClientRespondingWith(
+            BadRequest,
+            ProblemJson,
+            _validValidationErrorResponse,
+            _actionEndpoint
+        );
+
+        // Act
+        await Should.ThrowAsync<HttpRequestException>(() =>
+            client.GetAction(_actionId, string.Empty, string.Empty, [], _cancellationToken)
+        );
+
+        // Assert
+        var record = _logger.Collector.GetSnapshot().ShouldHaveSingleItem();
+
+        record.ShouldSatisfyAllConditions(
+            log => log.Level.ShouldBe(LogLevel.Error),
+            log => log.GetStructuredStateValue("RequestUri").ShouldBe(_actionEndpoint),
+            log => log.GetStructuredStateValue("ValidationErrorCount").ShouldBe("1")
+        );
+    }
+
+    [Fact]
+    public async Task An_empty_action_response_fails_the_request_and_is_logged()
+    {
+        // Arrange
+        var client = ClientRespondingWith(Accepted, Json, _nullResponse, _actionEndpoint);
+
+        // Act
+        var act = async () =>
+            await client.GetAction(_actionId, string.Empty, string.Empty, [], _cancellationToken);
+
+        // Assert
+        await act.ShouldThrowAsync<Exception>();
+        _logger.Collector.Count.ShouldBe(1);
+        _logger.ShouldSatisfyAllConditions(
+            logger => logger.LatestRecord.Level.ShouldBe(LogLevel.Error),
+            logger =>
+                logger.LatestRecord.Message.ShouldContain(
+                    $"Response from {_actionEndpoint} was empty"
+                )
+        );
+    }
+
     private CollectApiClient ClientRespondingWith(
         HttpStatusCode statusCode,
         string mediaType,
-        string content
+        string content,
+        string endpoint = "/status"
     )
     {
-        _mockHttp.When($"{_baseAddress}/status").Respond(statusCode, mediaType, content);
+        _mockHttp.When($"{_baseAddress}{endpoint}").Respond(statusCode, mediaType, content);
 
         return new CollectApiClient(CreateHttpClient(), _logger);
     }

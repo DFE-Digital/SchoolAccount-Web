@@ -4,8 +4,10 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using SchoolAccount.Application.Abstractions.Clients;
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.Application.Features.Collect.CensusStatuses;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
+using SchoolAccount.Infrastructure.Clients.Collect.Actions.GetAction;
 using SchoolAccount.Infrastructure.Clients.Collect.CensusJourney;
 using SchoolAccount.Infrastructure.Clients.Collect.CensusStatuses;
 using SchoolAccount.SharedKernel;
@@ -19,6 +21,7 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
 {
     private const string _statusEndpoint = "/status";
     private const string _censusJourneyEndpoint = "/census/autumn-school-census";
+    private const string _actionsBasePath = "/actions";
 
     public async Task<Result<List<GetCensusStatusesResponse>>> GetCensusStatuses(
         string id,
@@ -88,6 +91,53 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
         return CensusJourneyMapper.ToResponse(content);
     }
 
+    public async Task<Result<GetActionResponse>> GetAction(
+        string actionId,
+        string id,
+        string emailAddress,
+        IReadOnlyList<Organisation> organisations,
+        CancellationToken cancellationToken
+    )
+    {
+        actionId = WithoutLineBreaks(actionId);
+        var actionEndpoint = ActionEndpoint(actionId);
+        var request = GetActionMapper.ToApiRequest(id, emailAddress, organisations);
+
+        using var response = await httpClient.PostAsJsonAsync(
+            actionEndpoint,
+            request,
+            cancellationToken
+        );
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            logger.LogWarning("Action {ActionId} was not found", actionId);
+
+            return Result.Failure<GetActionResponse>(
+                Error.NotFound("Collect.ActionNotFound", $"Action {actionId} was not found")
+            );
+        }
+
+        if (!response.IsSuccessStatusCode)
+        {
+            await LogProblem(response, actionEndpoint);
+            response.EnsureSuccessStatusCode();
+        }
+
+        var content = await response.Content.ReadFromJsonAsync<GetActionApiResponse>(
+            cancellationToken
+        );
+
+        if (content is null)
+        {
+            logger.LogError("Response from {RequestUri} was empty", actionEndpoint);
+
+            throw new Exception("Response from Collect API was empty");
+        }
+
+        return GetActionMapper.ToResponse(content);
+    }
+
     private async Task LogProblem(HttpResponseMessage response, string requestUri)
     {
         var statusCode = response.StatusCode;
@@ -129,5 +179,18 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
         {
             return null;
         }
+    }
+
+    private static string ActionEndpoint(string actionId)
+    {
+        return $"{_actionsBasePath}/{Uri.EscapeDataString(actionId)}";
+    }
+
+    // The action ID comes from the page URL, so line breaks are removed before it is logged
+    private static string WithoutLineBreaks(string value)
+    {
+        return value
+            .Replace("\r", string.Empty, StringComparison.Ordinal)
+            .Replace("\n", string.Empty, StringComparison.Ordinal);
     }
 }
