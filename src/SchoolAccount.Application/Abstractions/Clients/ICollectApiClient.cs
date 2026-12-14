@@ -1,3 +1,4 @@
+using SchoolAccount.Application.Features.Collect.Actions.GetAction;
 using SchoolAccount.Application.Features.Collect.CensusStatuses;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
@@ -16,6 +17,14 @@ public interface ICollectApiClient
     );
 
     Task<Result<GetCensusJourneyContentResponse>> GetCensusJourneyContent(
+        string id,
+        string emailAddress,
+        IReadOnlyList<Organisation> organisations,
+        CancellationToken cancellationToken
+    );
+
+    Task<Result<GetActionResponse>> GetAction(
+        string actionId,
         string id,
         string emailAddress,
         IReadOnlyList<Organisation> organisations,
