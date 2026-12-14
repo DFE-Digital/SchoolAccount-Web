@@ -49,7 +49,7 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
     }
 
     [Fact]
-    public async Task Signed_in_users_are_redirected_from_the_start_page_to_the_journey_page()
+    public async Task Signed_in_users_are_redirected_from_the_start_page_to_the_home_page()
     {
         // Arrange & Act
         var response = await _client.GetAsync(StartUrl, _cancellationToken);
@@ -114,7 +114,7 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
     }
 
     [Fact]
-    public async Task Signed_in_users_are_redirected_to_the_journey_page()
+    public async Task Signed_in_users_are_redirected_from_sign_in_to_the_home_page()
     {
         // Arrange & Act
         var response = await _client.GetAsync(LoginUrl, _cancellationToken);
