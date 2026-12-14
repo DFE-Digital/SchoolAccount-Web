@@ -19,6 +19,19 @@ public class GetCensusJourneyHandler(
     {
         var organisations = await GetOrganisations(query, cancellationToken);
 
+        var actionResult = await collectApiClient.GetAction(
+            query.ActionId,
+            query.Id,
+            query.EmailAddress,
+            organisations,
+            cancellationToken
+        );
+
+        if (actionResult.IsFailure)
+        {
+            return Result.Failure<GetCensusJourneyResponse>(actionResult.Error);
+        }
+
         var censusStatusesResult = await collectApiClient.GetCensusStatuses(
             query.ActionId,
             query.Id,
@@ -28,15 +41,23 @@ public class GetCensusJourneyHandler(
         );
 
         var censusJourneyContentResult = await collectApiClient.GetCensusJourneyContent(
+            query.ActionId,
+            actionResult.Value.GuidanceUrl,
             query.Id,
             query.EmailAddress,
             organisations,
             cancellationToken
         );
 
+        if (censusJourneyContentResult.IsFailure)
+        {
+            return Result.Failure<GetCensusJourneyResponse>(censusJourneyContentResult.Error);
+        }
+
         var getCensusJourney = CreateGetCensusJourneyResponse(
             censusJourneyContentResult.Value,
-            censusStatusesResult.Value
+            censusStatusesResult.Value,
+            actionResult.Value
         );
 
         return await Task.FromResult(getCensusJourney);

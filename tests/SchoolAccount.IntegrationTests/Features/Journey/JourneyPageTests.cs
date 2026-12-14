@@ -1,11 +1,13 @@
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney;
+using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
 using SchoolAccount.IntegrationTests.Common;
 using SchoolAccount.IntegrationTests.Common.Extensions;
 using SchoolAccount.IntegrationTests.Common.Fakes;
 using SchoolAccount.IntegrationTests.Common.Pages;
 using SchoolAccount.IntegrationTests.Common.Stubs;
+using SchoolAccount.SharedKernel;
 using SchoolAccount.TestCommon.Constants;
 using SchoolAccount.Web.Mvc.Infrastructure;
 using Shouldly;
@@ -37,6 +39,26 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             services.AddSingleton<TimeProvider>(_timeProvider);
             services.UseTestFeatureFlags(_featureFlags);
         });
+    }
+
+    [Fact]
+    public async Task An_action_that_is_not_found_shows_the_not_found_page()
+    {
+        // Arrange
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        _getCensusJourneyHandler
+            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                Result.Failure<GetCensusJourneyResponse>(
+                    SharedKernel.Error.NotFound("Collect.ActionNotFound", "Action was not found")
+                )
+            );
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(NotFound);
     }
 
     [Fact]

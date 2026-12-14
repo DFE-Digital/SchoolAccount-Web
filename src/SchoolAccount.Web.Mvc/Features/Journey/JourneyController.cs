@@ -39,6 +39,11 @@ public class JourneyController(
             cancellationToken
         );
 
+        if (getCensusJourneyResponse.Error.Type == ErrorType.NotFound)
+        {
+            return NotFound();
+        }
+
         var builder = new JourneyViewModelBuilder(timeProvider);
         var journeyViewModel = builder.Build(
             userContext.Name,
