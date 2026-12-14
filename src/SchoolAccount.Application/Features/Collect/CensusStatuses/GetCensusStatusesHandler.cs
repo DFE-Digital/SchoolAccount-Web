@@ -13,6 +13,7 @@ public class GetCensusStatusesHandler(ICollectApiClient collectApiClient)
     )
     {
         var result = await collectApiClient.GetCensusStatuses(
+            query.ActionId,
             query.Id,
             query.EmailAddress,
             query.Organisations,

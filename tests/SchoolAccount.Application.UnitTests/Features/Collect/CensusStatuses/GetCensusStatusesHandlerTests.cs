@@ -28,6 +28,7 @@ public class GetCensusStatusesHandlerTests
         await collectApiClient
             .Received(1)
             .GetCensusStatuses(
+                query.ActionId,
                 query.Id,
                 query.EmailAddress,
                 query.Organisations,
@@ -55,6 +56,7 @@ public class GetCensusStatusesHandlerTests
     {
         return new GetCensusStatusesQuery
         {
+            ActionId = "test-action-id",
             Id = "test-user-id",
             EmailAddress = "test-user@example.com",
             Organisations = [new Organisation { Id = "test-org-id", Name = "Test School" }],
@@ -69,6 +71,7 @@ public class GetCensusStatusesHandlerTests
         var collectApiClient = Substitute.For<ICollectApiClient>();
         collectApiClient
             .GetCensusStatuses(
+                query.ActionId,
                 query.Id,
                 query.EmailAddress,
                 query.Organisations,

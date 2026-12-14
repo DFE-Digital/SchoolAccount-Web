@@ -10,6 +10,7 @@ namespace SchoolAccount.Application.Abstractions.Clients;
 public interface ICollectApiClient
 {
     Task<Result<List<GetCensusStatusesResponse>>> GetCensusStatuses(
+        string actionId,
         string id,
         string emailAddress,
         IReadOnlyList<Organisation> organisations,

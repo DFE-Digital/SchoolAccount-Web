@@ -19,27 +19,29 @@ namespace SchoolAccount.Infrastructure.Clients.Collect;
 public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiClient> logger)
     : ICollectApiClient
 {
-    private const string _statusEndpoint = "/status";
     private const string _censusJourneyEndpoint = "/census/autumn-school-census";
     private const string _actionsBasePath = "/actions";
 
     public async Task<Result<List<GetCensusStatusesResponse>>> GetCensusStatuses(
+        string actionId,
         string id,
         string emailAddress,
         IReadOnlyList<Organisation> organisations,
         CancellationToken cancellationToken
     )
     {
+        actionId = WithoutLineBreaks(actionId);
+        var statusesEndpoint = $"{ActionEndpoint(actionId)}/statuses";
         var request = CensusStatusMapper.ToApiRequest(id, emailAddress, organisations);
         using var response = await httpClient.PostAsJsonAsync(
-            _statusEndpoint,
+            statusesEndpoint,
             request,
             cancellationToken
         );
 
         if (!response.IsSuccessStatusCode)
         {
-            await LogProblem(response, _statusEndpoint);
+            await LogProblem(response, statusesEndpoint);
             response.EnsureSuccessStatusCode();
         }
 
@@ -49,12 +51,16 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
 
         if (content is null)
         {
-            logger.LogError("Response from {RequestUri} was empty", _statusEndpoint);
+            logger.LogError("Response from {RequestUri} was empty", statusesEndpoint);
 
             throw new Exception("Response from Collect API was empty");
         }
 
-        return content.Details.Select(CensusStatusMapper.ToResponse).ToList();
+        return content
+            .Statuses.Select(status =>
+                CensusStatusMapper.ToResponse(status, content.ActionId, organisations)
+            )
+            .ToList();
     }
 
     public async Task<Result<GetCensusJourneyContentResponse>> GetCensusJourneyContent(

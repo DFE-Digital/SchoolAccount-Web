@@ -16,6 +16,7 @@ public class CollectApiClientTests : IDisposable
 {
     private const string _baseAddress = "http://localhost";
     private const string _nullResponse = "null";
+    private const string _statusesEndpoint = "/actions/test-action-id/statuses";
     private const string _actionId = "test-action-id";
     private const string _actionEndpoint = "/actions/test-action-id";
 
@@ -57,20 +58,17 @@ public class CollectApiClientTests : IDisposable
         GC.SuppressFinalize(this);
     }
 
+    // GetCensusStatuses
+
     [Fact]
     public async Task Census_statuses_are_mapped_from_the_api_response()
     {
         // Arrange
         const string responseBody = """
             {
-              "details": [
-                {
-                  "id": "123",
-                  "interesting": true,
-                  "actions": [
-                    { "name": "Autumn School Census", "status": { "name": "Not Started" } }
-                  ]
-                }
+              "actionId": "test-action-id",
+              "statuses": [
+                { "organisationId": "123", "status": "Loaded_and_Validated", "errors": 1, "queries": 2 }
               ]
             }
             """;
@@ -79,9 +77,17 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var result = await client.GetCensusStatuses(
+            _actionId,
             string.Empty,
             string.Empty,
-            [],
+            [
+                new Organisation
+                {
+                    Id = "123",
+                    Name = "Test School",
+                    Category = new Category { Id = "001", Name = "Establishment" },
+                },
+            ],
             _cancellationToken
         );
 
@@ -91,9 +97,12 @@ public class CollectApiClientTests : IDisposable
 
         censusStatus.ShouldSatisfyAllConditions(
             status => status.Id.ShouldBe("123"),
+            status => status.SchoolName.ShouldBe("Test School"),
             status => status.Interesting.ShouldBeTrue(),
-            status => status.Actions.ShouldHaveSingleItem().Name.ShouldBe("Autumn School Census"),
-            status => status.Actions[0].Status.Name.ShouldBe("Not Started")
+            status => status.Actions.ShouldHaveSingleItem().Name.ShouldBe("test-action-id"),
+            status => status.Actions[0].Status.Name.ShouldBe("Loaded_and_Validated"),
+            status => status.Actions[0].Errors.ShouldBe(1),
+            status => status.Actions[0].Queries.ShouldBe(2)
         );
     }
 
@@ -105,7 +114,13 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(string.Empty, string.Empty, [], _cancellationToken);
+            await client.GetCensusStatuses(
+                _actionId,
+                string.Empty,
+                string.Empty,
+                [],
+                _cancellationToken
+            );
 
         // Assert
         await act.ShouldThrowAsync<HttpRequestException>();
@@ -119,7 +134,7 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         await Should.ThrowAsync<HttpRequestException>(() =>
-            client.GetCensusStatuses(string.Empty, string.Empty, [], _cancellationToken)
+            client.GetCensusStatuses(_actionId, string.Empty, string.Empty, [], _cancellationToken)
         );
 
         // Assert
@@ -140,7 +155,13 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(string.Empty, string.Empty, [], _cancellationToken);
+            await client.GetCensusStatuses(
+                _actionId,
+                string.Empty,
+                string.Empty,
+                [],
+                _cancellationToken
+            );
 
         // Assert
         await act.ShouldThrowAsync<Exception>();
@@ -154,7 +175,13 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(string.Empty, string.Empty, [], _cancellationToken);
+            await client.GetCensusStatuses(
+                _actionId,
+                string.Empty,
+                string.Empty,
+                [],
+                _cancellationToken
+            );
         await act.ShouldThrowAsync<Exception>();
 
         // Assert
@@ -162,7 +189,10 @@ public class CollectApiClientTests : IDisposable
         _logger.ShouldSatisfyAllConditions(
             logger => logger.Collector.LatestRecord.Level.ShouldBe(LogLevel.Error),
             logger => logger.Collector.LatestRecord.StructuredState.ShouldNotBeNull(),
-            logger => logger.LatestRecord.Message.ShouldContain("Response from /status was empty")
+            logger =>
+                logger.LatestRecord.Message.ShouldContain(
+                    $"Response from {_statusesEndpoint} was empty"
+                )
         );
     }
 
@@ -174,7 +204,13 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(string.Empty, string.Empty, [], _cancellationToken);
+            await client.GetCensusStatuses(
+                _actionId,
+                string.Empty,
+                string.Empty,
+                [],
+                _cancellationToken
+            );
 
         // Assert
         await act.ShouldThrowAsync<HttpRequestException>();
@@ -189,7 +225,13 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(string.Empty, string.Empty, [], _cancellationToken);
+            await client.GetCensusStatuses(
+                _actionId,
+                string.Empty,
+                string.Empty,
+                [],
+                _cancellationToken
+            );
 
         // Assert
         await act.ShouldThrowAsync<HttpRequestException>();
@@ -204,7 +246,13 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(string.Empty, string.Empty, [], _cancellationToken);
+            await client.GetCensusStatuses(
+                _actionId,
+                string.Empty,
+                string.Empty,
+                [],
+                _cancellationToken
+            );
 
         // Assert
         await act.ShouldThrowAsync<HttpRequestException>();
@@ -219,7 +267,13 @@ public class CollectApiClientTests : IDisposable
 
         // Act
         var act = async () =>
-            await client.GetCensusStatuses(string.Empty, string.Empty, [], _cancellationToken);
+            await client.GetCensusStatuses(
+                _actionId,
+                string.Empty,
+                string.Empty,
+                [],
+                _cancellationToken
+            );
 
         // Assert
         act.ShouldThrow<HttpRequestException>();
@@ -469,10 +523,12 @@ public class CollectApiClientTests : IDisposable
         HttpStatusCode statusCode,
         string mediaType,
         string content,
-        string endpoint = "/status"
+        string endpoint = _statusesEndpoint
     )
     {
-        _mockHttp.When($"{_baseAddress}{endpoint}").Respond(statusCode, mediaType, content);
+        _mockHttp
+            .When(HttpMethod.Post, $"{_baseAddress}{endpoint}")
+            .Respond(statusCode, mediaType, content);
 
         return new CollectApiClient(CreateHttpClient(), _logger);
     }

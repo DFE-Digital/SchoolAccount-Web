@@ -6,120 +6,117 @@ namespace SchoolAccount.Infrastructure.UnitTests.Clients.Collect.CensusStatuses;
 
 public class CensusStatusMapperTests
 {
-    [Fact]
-    public void An_organisation_is_mapped_to_a_census_status()
-    {
-        // Arrange
-        var organisation = new OrganisationResponse { Id = "123", Interesting = true };
+    private const string _actionId = "SchoolCensus2026_Autumn";
 
-        // Act
-        var statusesResponse = CensusStatusMapper.ToResponse(organisation);
-
-        // Assert
-        statusesResponse.Id.ShouldBe("123");
-        statusesResponse.Interesting.ShouldBeTrue();
-    }
+    private static readonly List<Organisation> _organisations =
+    [
+        new() { Id = "first-org-id", Name = "First School" },
+        new() { Id = "second-org-id", Name = "Second School" },
+    ];
 
     [Fact]
-    public void Every_action_is_mapped_with_its_status()
+    public void An_organisations_status_is_mapped_to_a_census_status()
     {
         // Arrange
         var octoberThird2026 = new DateTime(2026, 10, 03, 2, 0, 0, DateTimeKind.Utc);
-        var octoberFirst2026 = new DateTime(2026, 10, 01, 2, 0, 0, DateTimeKind.Utc);
-        var organisation = new OrganisationResponse
+        var status = new OrganisationStatusApiResponse
         {
-            Id = "123",
-            Actions =
-            [
-                Action("Autumn School Census", "Unavailable"),
-                Action("Autumn School Census", "Not Started", 1, 2, octoberThird2026),
-                Action("Spring School Census", "Complete", 3, 4, octoberFirst2026),
-            ],
+            OrganisationId = "second-org-id",
+            Status = "Loaded_and_Validated",
+            Errors = 1,
+            Queries = 2,
+            UpdatedAt = octoberThird2026,
         };
 
         // Act
-        var statusesResponse = CensusStatusMapper.ToResponse(organisation);
+        var censusStatus = CensusStatusMapper.ToResponse(status, _actionId, _organisations);
 
         // Assert
-        statusesResponse.ShouldSatisfyAllConditions(
-            censusStatus => censusStatus.Actions.Count.ShouldBe(3),
-            censusStatus => censusStatus.Actions[0].Name.ShouldBe("Autumn School Census"),
-            censusStatus => censusStatus.Actions[0].Status.Name.ShouldBe("Unavailable"),
-            censusStatus => censusStatus.Actions[0].Errors.ShouldBeNull(),
-            censusStatus => censusStatus.Actions[0].Queries.ShouldBeNull(),
-            censusStatus => censusStatus.Actions[0].UpdatedAt.ShouldBeNull(),
-            censusStatus => censusStatus.Actions[1].Name.ShouldBe("Autumn School Census"),
-            censusStatus => censusStatus.Actions[1].Status.Name.ShouldBe("Not Started"),
-            censusStatus => censusStatus.Actions[1].Errors.ShouldBe(1),
-            censusStatus => censusStatus.Actions[1].Queries.ShouldBe(2),
-            censusStatus => censusStatus.Actions[1].UpdatedAt.ShouldBe(octoberThird2026),
-            censusStatus => censusStatus.Actions[2].Name.ShouldBe("Spring School Census"),
-            censusStatus => censusStatus.Actions[2].Status.Name.ShouldBe("Complete"),
-            censusStatus => censusStatus.Actions[2].Errors.ShouldBe(3),
-            censusStatus => censusStatus.Actions[2].Queries.ShouldBe(4),
-            censusStatus => censusStatus.Actions[2].UpdatedAt.ShouldBe(octoberFirst2026)
+        censusStatus.ShouldSatisfyAllConditions(
+            response => response.Id.ShouldBe("second-org-id"),
+            response => response.SchoolName.ShouldBe("Second School"),
+            response => response.Interesting.ShouldBeTrue(),
+            response => response.Actions.ShouldHaveSingleItem().Name.ShouldBe(_actionId),
+            response => response.Actions[0].Status.Name.ShouldBe("Loaded_and_Validated"),
+            response => response.Actions[0].Errors.ShouldBe(1),
+            response => response.Actions[0].Queries.ShouldBe(2),
+            response => response.Actions[0].UpdatedAt.ShouldBe(octoberThird2026)
         );
     }
 
     [Fact]
-    public void An_organisation_without_actions_is_mapped_with_no_actions()
+    public void An_unavailable_status_is_mapped_without_errors_queries_or_an_update_time()
     {
         // Arrange
-        var organisation = new OrganisationResponse { Id = "123" };
+        var status = new OrganisationStatusApiResponse
+        {
+            OrganisationId = "first-org-id",
+            Status = "Unavailable",
+        };
 
         // Act
-        var statusesResponse = CensusStatusMapper.ToResponse(organisation);
+        var censusStatus = CensusStatusMapper.ToResponse(status, _actionId, _organisations);
 
         // Assert
-        statusesResponse.Actions.ShouldBeEmpty();
+        var action = censusStatus.Actions.ShouldHaveSingleItem();
+        action.ShouldSatisfyAllConditions(
+            mapped => mapped.Status.Name.ShouldBe("Unavailable"),
+            mapped => mapped.Errors.ShouldBeNull(),
+            mapped => mapped.Queries.ShouldBeNull(),
+            mapped => mapped.UpdatedAt.ShouldBeNull()
+        );
+    }
+
+    [Fact]
+    public void A_not_applicable_status_is_not_interesting_and_has_no_actions()
+    {
+        // Arrange
+        var status = new OrganisationStatusApiResponse
+        {
+            OrganisationId = "first-org-id",
+            Status = CensusStatusMapper.NotApplicableStatus,
+        };
+
+        // Act
+        var censusStatus = CensusStatusMapper.ToResponse(status, _actionId, _organisations);
+
+        // Assert
+        censusStatus.Interesting.ShouldBeFalse();
+        censusStatus.Actions.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_status_for_an_unknown_organisation_is_mapped_with_no_school_name()
+    {
+        // Arrange
+        var status = new OrganisationStatusApiResponse
+        {
+            OrganisationId = "unknown-org-id",
+            Status = "Submitted",
+        };
+
+        // Act
+        var censusStatus = CensusStatusMapper.ToResponse(status, _actionId, _organisations);
+
+        // Assert
+        censusStatus.SchoolName.ShouldBeEmpty();
     }
 
     [Fact]
     public void A_lookup_is_mapped_to_an_api_request()
     {
-        // Arrange
-        var organisations = new List<Organisation>
-        {
-            new() { Id = "org-id", Name = "Test School" },
-        };
-
-        // Act
+        // Arrange & Act
         var request = CensusStatusMapper.ToApiRequest(
             "test-user-id",
             "test-user@example.com",
-            organisations
+            _organisations
         );
 
         // Assert
-        request.Id.ShouldBe("test-user-id");
-        request.Organisations.ShouldBe(organisations);
-    }
-
-    [Fact]
-    public void The_email_address_is_mapped_onto_the_apis_email_field()
-    {
-        // Arrange & Act
-        var request = CensusStatusMapper.ToApiRequest("id", "test-user@example.com", []);
-
-        // Assert
-        request.Email.ShouldBe("test-user@example.com");
-    }
-
-    private static ActionApiResponse Action(
-        string name,
-        string status,
-        int? errors = null,
-        int? queries = null,
-        DateTime? updatedAt = null
-    )
-    {
-        return new ActionApiResponse
-        {
-            Name = name,
-            Status = new StatusApiResponse { Name = status },
-            Errors = errors,
-            Queries = queries,
-            UpdatedAt = updatedAt,
-        };
+        request.ShouldSatisfyAllConditions(
+            r => r.Id.ShouldBe("test-user-id"),
+            r => r.Email.ShouldBe("test-user@example.com"),
+            r => r.Organisations.ShouldBe(_organisations)
+        );
     }
 }

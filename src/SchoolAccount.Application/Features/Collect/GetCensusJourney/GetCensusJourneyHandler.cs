@@ -20,6 +20,7 @@ public class GetCensusJourneyHandler(
         var organisations = await GetOrganisations(query, cancellationToken);
 
         var censusStatusesResult = await collectApiClient.GetCensusStatuses(
+            query.ActionId,
             query.Id,
             query.EmailAddress,
             organisations,

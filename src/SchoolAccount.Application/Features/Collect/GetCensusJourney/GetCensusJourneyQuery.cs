@@ -6,6 +6,8 @@ namespace SchoolAccount.Application.Features.Collect.GetCensusJourney;
 
 public record GetCensusJourneyQuery : IQuery<GetCensusJourneyResponse>
 {
+    public string ActionId { get; init; }
+
     public string Id { get; init; }
 
     public string EmailAddress { get; init; }
