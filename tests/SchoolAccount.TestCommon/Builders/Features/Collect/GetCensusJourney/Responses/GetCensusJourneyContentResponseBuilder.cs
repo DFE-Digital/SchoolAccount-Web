@@ -134,6 +134,20 @@ public class GetCensusJourneyContentResponseBuilder
         return this;
     }
 
+    public GetCensusJourneyContentResponseBuilder WithStep(string key, string title)
+    {
+        _steps.Add(
+            new StepByStep
+            {
+                Key = key,
+                Title = title,
+                Body = "<p>This is a fake step body</p>",
+            }
+        );
+
+        return this;
+    }
+
     public GetCensusJourneyContentResponseBuilder WithCallToActionUrl(Uri callToActionUrl)
     {
         _callToActionUrl = callToActionUrl;

@@ -18,7 +18,7 @@
         @foreach (var step in Model.Steps)
         {
             <li class="app-step-nav__step js-step"
-                id="step-@step.Index">
+                id="@step.ElementId()">
 
                 @* Title *@
                 <div class="app-step-nav__header js-toggle-panel"
@@ -62,7 +62,7 @@
 </div>
 
 <script type="text/javascript"
-        src="lib/step-by-step/step-by-step.navigation.js"
+        src="~/lib/step-by-step/step-by-step.navigation.js"
         asp-append-version="true"></script>
 
 <script type="text/javascript">

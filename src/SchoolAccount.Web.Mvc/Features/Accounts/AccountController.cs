@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.FeatureManagement;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.Web.Mvc.Authentication;
+using SchoolAccount.Web.Mvc.Features.Journey;
 using SchoolAccount.Web.Mvc.Infrastructure;
 
 namespace SchoolAccount.Web.Mvc.Features.Accounts;
@@ -16,7 +17,11 @@ public class AccountController(IUserContext userContext, IFeatureManager feature
     [HttpGet]
     public async Task<IActionResult> Login(Uri? returnUrl = null)
     {
-        var defaultRedirect = Url.Action("Journey", "Journey");
+        var defaultRedirect = Url.Action(
+            "Journey",
+            "Journey",
+            new { actionId = JourneyController.DefaultActionId }
+        );
 
         if (defaultRedirect is null)
         {

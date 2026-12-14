@@ -97,6 +97,11 @@ public class JourneyPage : AngleSharpPage
 
         public class JourneyStepElement(IElement element)
         {
+            public string GetId()
+            {
+                return element.Id ?? string.Empty;
+            }
+
             public string? GetTitle()
             {
                 return GetNormalisedText(element.QuerySelector("span.js-step-title"));

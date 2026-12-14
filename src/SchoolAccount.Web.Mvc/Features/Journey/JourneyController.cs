@@ -21,14 +21,23 @@ public class JourneyController(
     // Hardcoded until the journey is reached from a list of actions
     public const string DefaultActionId = "SchoolCensus2026_Autumn";
 
-    [HttpGet]
-    public async Task<IActionResult> Journey(CancellationToken cancellationToken)
+    // Keeps links, bookmarks and sign-in return URLs to /Journey working
+    [HttpGet("/Journey")]
+    public IActionResult DefaultJourney()
+    {
+        return RedirectToAction(nameof(Journey), new { actionId = DefaultActionId });
+    }
+
+    // Action IDs are letters, digits, hyphens and underscores, so anything else is not found.
+    // \z rather than $, which would also allow a trailing line break
+    [HttpGet(@"{actionId:regex(^[[A-Za-z0-9_-]]+\z)}")]
+    public async Task<IActionResult> Journey(string actionId, CancellationToken cancellationToken)
     {
         var isCensusClosed = await featureManager.IsEnabledAsync(FeatureFlags.CensusClosure);
 
         var query = new GetCensusJourneyQuery
         {
-            ActionId = DefaultActionId,
+            ActionId = actionId,
             Id = userContext.Id!,
             EmailAddress = userContext.EmailAddress!,
             Organisation = userContext.Organisation!,
