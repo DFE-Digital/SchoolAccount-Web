@@ -1,3 +1,4 @@
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -193,6 +194,28 @@ public class ServiceCollectionExtensionsTests
 
         // Assert
         options.IncludeFormattedMessage.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Sends_logs_written_during_a_request_to_azure_monitor()
+    {
+        // Arrange
+        using var configuration = BuildConfiguration(
+            (_destination, nameof(TelemetryDestination.AzureMonitor)),
+            (ConnectionStringEnvironmentVariable, _connectionString)
+        );
+
+        _services.AddSingleton<IConfiguration>(configuration);
+        _services.AddLogging();
+        _services.AddConfiguredOpenTelemetry(configuration, HostEnvironment("Prod"));
+
+        using var provider = _services.BuildServiceProvider();
+
+        // Act
+        var options = provider.GetRequiredService<IOptions<AzureMonitorOptions>>().Value;
+
+        // Assert
+        options.EnableTraceBasedLogsSampler.ShouldBeFalse();
     }
 
     [Theory]
