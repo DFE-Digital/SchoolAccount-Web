@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddConfiguredOpenTelemetry(configuration, env);
         services.AddConfiguredClientAnalytics(configuration);
         services.AddSession();
+        services.AddLaxAntiforgery();
         services.AddDsiAuthentication(configuration);
         services.AddOrganisationClaimPolicy();
         services.AddControllersWithFeatureViews();
@@ -35,6 +36,17 @@ public static class DependencyInjection
         }
 
         return services;
+    }
+
+    /// <summary>
+    /// The antiforgery cookie defaults to SameSite=Strict, so a browser arriving from DfE Sign-in
+    /// leaves it off and the app issues a new one. That breaks forms already open in other windows,
+    /// such as sign out. Lax keeps the cookie on top-level navigations from other sites but still
+    /// leaves it off cross-site form posts, and the forms keep their token check.
+    /// </summary>
+    private static void AddLaxAntiforgery(this IServiceCollection services)
+    {
+        services.AddAntiforgery(options => options.Cookie.SameSite = SameSiteMode.Lax);
     }
 
     private static void AddControllersWithFeatureViews(this IServiceCollection services)
