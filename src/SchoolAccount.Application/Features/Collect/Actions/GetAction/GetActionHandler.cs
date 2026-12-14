@@ -1,22 +1,29 @@
 using SchoolAccount.Application.Abstractions.Clients;
 using SchoolAccount.Application.Abstractions.Messaging;
 using SchoolAccount.SharedKernel;
+using SchoolAccount.SharedKernel.Authentication;
+using static SchoolAccount.Application.Features.Collect.Actions.GetAction.OrganisationMapper;
 
 namespace SchoolAccount.Application.Features.Collect.Actions.GetAction;
 
-public class GetActionHandler(ICollectApiClient collectApiClient, IGuidanceClient guidanceClient)
-    : IQueryHandler<GetActionQuery, GetActionResponse>
+public class GetActionHandler(
+    ICollectApiClient collectApiClient,
+    IGuidanceClient guidanceClient,
+    IAcademiesApiClient academiesApiClient
+) : IQueryHandler<GetActionQuery, GetActionResponse>
 {
     public async Task<Result<GetActionResponse>> Handle(
         GetActionQuery query,
         CancellationToken cancellationToken
     )
     {
+        var organisations = await GetOrganisations(query.Organisation, cancellationToken);
+
         var actionResult = await collectApiClient.GetAction(
             query.ActionId,
             query.Id,
             query.EmailAddress,
-            query.Organisations,
+            organisations,
             cancellationToken
         );
 
@@ -55,9 +62,60 @@ public class GetActionHandler(ICollectApiClient collectApiClient, IGuidanceClien
             );
         }
 
+        var statusesResult = await collectApiClient.GetCensusStatuses(
+            query.ActionId,
+            query.Id,
+            query.EmailAddress,
+            organisations,
+            cancellationToken
+        );
+
+        if (statusesResult.IsFailure)
+        {
+            return Result.Failure<GetActionResponse>(statusesResult.Error);
+        }
+
         return action with
         {
             Guidance = guidanceResult.Value,
+            Statuses = statusesResult.Value,
         };
+    }
+
+    private async Task<IReadOnlyList<Organisation>> GetOrganisations(
+        Organisation organisation,
+        CancellationToken cancellationToken
+    )
+    {
+        if (organisation.IsEstablishment)
+        {
+            return [organisation];
+        }
+
+        var trustEstablishments = await GetEstablishmentsFromTrust(
+            organisation.Ukprn,
+            cancellationToken
+        );
+
+        return trustEstablishments.Any() ? trustEstablishments : [organisation];
+    }
+
+    private async Task<IReadOnlyList<Organisation>> GetEstablishmentsFromTrust(
+        string? ukprn,
+        CancellationToken cancellationToken
+    )
+    {
+        if (string.IsNullOrEmpty(ukprn))
+        {
+            return [];
+        }
+
+        var result = await academiesApiClient.GetTrustDetails(ukprn, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return [];
+        }
+
+        return result.Value.Establishments.Select(TrustEstablishmentToOrganisation).ToList();
     }
 }

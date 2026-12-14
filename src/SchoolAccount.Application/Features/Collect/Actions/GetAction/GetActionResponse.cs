@@ -1,3 +1,4 @@
+using SchoolAccount.Application.Features.Collect.CensusStatuses;
 using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
 
@@ -15,8 +16,9 @@ public record GetActionResponse
 
     public bool Interested { get; init; }
 
-    // Set by the handler from the guidance URL; the Collect API doesn't return it
     public GuidanceContent? Guidance { get; init; }
+
+    public IReadOnlyList<GetCensusStatusesResponse> Statuses { get; init; } = [];
 }
 
 public class GetActionResponsePhase

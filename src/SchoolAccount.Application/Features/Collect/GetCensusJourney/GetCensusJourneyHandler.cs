@@ -3,6 +3,7 @@ using SchoolAccount.Application.Abstractions.Messaging;
 using SchoolAccount.Application.Features.Collect.GetCensusJourney.Responses;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
+using static SchoolAccount.Application.Features.Collect.Actions.GetAction.OrganisationMapper;
 using static SchoolAccount.Application.Features.Collect.GetCensusJourney.GetCensusJourneyMapper;
 
 namespace SchoolAccount.Application.Features.Collect.GetCensusJourney;
