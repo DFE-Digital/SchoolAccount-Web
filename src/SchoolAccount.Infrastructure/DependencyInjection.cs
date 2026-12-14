@@ -70,7 +70,9 @@ public static class DependencyInjection
             .AddOptions<GuidanceConfig>()
             .Bind(configuration.GetSection(GuidanceConfig.SectionName));
 
-        services.AddSingleton<TokenCredential>(new DefaultAzureCredential());
+        services.AddSingleton<TokenCredential>(
+            new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned)
+        );
         services.AddSingleton(new BlobClientOptions());
         services.AddSingleton<IGuidanceClient, BlobStorageGuidanceClient>();
     }
