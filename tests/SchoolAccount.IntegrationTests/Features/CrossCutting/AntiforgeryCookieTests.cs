@@ -14,8 +14,6 @@ using SameSiteMode = Microsoft.Net.Http.Headers.SameSiteMode;
 
 namespace SchoolAccount.IntegrationTests.Features.CrossCutting;
 
-// A Strict cookie is left off when the browser arrives from DfE Sign-in, so the app issues a new
-// one and sign-out forms already open in other windows fail antiforgery validation
 public class AntiforgeryCookieTests : IClassFixture<SchoolAccountWebApplicationFactory<Program>>
 {
     private const string _cookieNamePrefix = ".AspNetCore.Antiforgery.";
@@ -24,18 +22,10 @@ public class AntiforgeryCookieTests : IClassFixture<SchoolAccountWebApplicationF
 
     public AntiforgeryCookieTests(SchoolAccountWebApplicationFactory<Program> factory)
     {
-        var getCensusJourneyHandler = Stub.CensusJourneyHandler();
-        getCensusJourneyHandler
-            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
-            .Returns(AGetCensusJourneyResponse().AsSuccess());
-
         _client = factory.CreateAuthorisedClient(services =>
         {
-            services.StubQueryHandler(getCensusJourneyHandler);
-
-            // The factory disables antiforgery, so put the real one back to issue the cookie
-            services.RemoveAll<IAntiforgery>();
-            services.AddAntiforgery();
+            services.StubQueryHandler(AJourneyThatLoads());
+            UseTheRealAntiforgery(services);
         });
     }
 
@@ -49,6 +39,22 @@ public class AntiforgeryCookieTests : IClassFixture<SchoolAccountWebApplicationF
         var antiforgeryCookie = GetAntiforgeryCookie(response);
         antiforgeryCookie.ShouldNotBeNull();
         antiforgeryCookie.SameSite.ShouldBe(SameSiteMode.Lax);
+    }
+
+    private static CensusJourneyHandler AJourneyThatLoads()
+    {
+        var getCensusJourneyHandler = Stub.CensusJourneyHandler();
+        getCensusJourneyHandler
+            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AGetCensusJourneyResponse().AsSuccess());
+
+        return getCensusJourneyHandler;
+    }
+
+    private static void UseTheRealAntiforgery(IServiceCollection services)
+    {
+        services.RemoveAll<IAntiforgery>();
+        services.AddAntiforgery();
     }
 
     private static SetCookieHeaderValue? GetAntiforgeryCookie(HttpResponseMessage response)
