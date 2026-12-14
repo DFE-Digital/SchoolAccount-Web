@@ -5,33 +5,17 @@ namespace SchoolAccount.Infrastructure.Clients.Collect.CensusStatuses;
 
 public class GetCensusStatusesApiResponse
 {
-    public IReadOnlyList<OrganisationResponse> Details { get; init; } = [];
+    public string ActionId { get; init; }
+
+    public IReadOnlyList<OrganisationStatusApiResponse> Statuses { get; init; } = [];
 }
 
 [DynamicallyAccessedMembers(AllProperties | AllConstructors)]
-public class OrganisationResponse
+public class OrganisationStatusApiResponse
 {
-    public string Id { get; init; }
-    public string Name { get; init; }
-    public string CategoryId { get; init; }
-    public string Ukprn { get; init; }
-    public string Laestab { get; init; }
-    public bool Interesting { get; init; }
-    public IReadOnlyList<ActionApiResponse> Actions { get; init; } = [];
-}
-
-[DynamicallyAccessedMembers(AllProperties | AllConstructors)]
-public class ActionApiResponse
-{
-    public string Name { get; init; }
-    public StatusApiResponse Status { get; init; }
+    public string OrganisationId { get; init; }
+    public string Status { get; init; }
     public int? Errors { get; init; }
     public int? Queries { get; init; }
     public DateTime? UpdatedAt { get; init; }
-}
-
-[DynamicallyAccessedMembers(AllProperties | AllConstructors)]
-public class StatusApiResponse
-{
-    public string Name { get; init; }
 }

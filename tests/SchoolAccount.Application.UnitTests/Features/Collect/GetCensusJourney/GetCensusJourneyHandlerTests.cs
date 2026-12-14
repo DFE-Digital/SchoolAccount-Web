@@ -106,6 +106,7 @@ public class GetCensusJourneyHandlerTests
         await _collectApiClient
             .Received(1)
             .GetCensusStatuses(
+                _matQuery.ActionId,
                 _matQuery.Id,
                 _matQuery.EmailAddress,
                 Arg.Is<IReadOnlyList<Organisation>>(organisations =>
@@ -152,6 +153,7 @@ public class GetCensusJourneyHandlerTests
     {
         _collectApiClient
             .GetCensusStatuses(
+                _matQuery.ActionId,
                 _matQuery.Id,
                 _matQuery.EmailAddress,
                 Arg.Any<IReadOnlyList<Organisation>>(),
@@ -176,6 +178,7 @@ public class GetCensusJourneyHandlerTests
     {
         return new GetCensusJourneyQuery
         {
+            ActionId = "test-action-id",
             Id = "test-user-id",
             EmailAddress = "test-user@example.com",
             Organisation = new Organisation

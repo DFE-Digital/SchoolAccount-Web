@@ -18,6 +18,9 @@ public class JourneyController(
     TimeProvider timeProvider
 ) : Controller
 {
+    // Hardcoded until the journey is reached from a list of actions
+    public const string DefaultActionId = "SchoolCensus2026_Autumn";
+
     [HttpGet]
     public async Task<IActionResult> Journey(CancellationToken cancellationToken)
     {
@@ -25,6 +28,7 @@ public class JourneyController(
 
         var query = new GetCensusJourneyQuery
         {
+            ActionId = DefaultActionId,
             Id = userContext.Id!,
             EmailAddress = userContext.EmailAddress!,
             Organisation = userContext.Organisation!,
