@@ -42,7 +42,39 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     }
 
     [Fact]
-    public async Task An_action_that_is_not_found_shows_the_not_found_page()
+    public async Task The_action_id_in_the_url_is_passed_to_the_census_journey_query()
+    {
+        // Arrange
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        _getCensusJourneyHandler
+            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AGetCensusJourneyResponse().AsSuccess());
+
+        // Act
+        await _client.GetAsync("/Journey/TestCensus_Action", _cancellationToken);
+
+        // Assert
+        await _getCensusJourneyHandler
+            .Received(1)
+            .Handle(
+                Arg.Is<GetCensusJourneyQuery>(query => query.ActionId == "TestCensus_Action"),
+                Arg.Any<CancellationToken>()
+            );
+    }
+
+    [Fact]
+    public async Task The_journey_without_an_action_id_redirects_to_the_default_action()
+    {
+        // Act
+        var response = await _client.GetAsync("/Journey", _cancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(Redirect);
+        response.Headers.Location!.OriginalString.ShouldBe(JourneyUrl);
+    }
+
+    [Fact]
+    public async Task An_unknown_action_id_shows_the_not_found_page()
     {
         // Arrange
         _featureFlags.Disable(FeatureFlags.CensusClosure);
@@ -55,7 +87,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             );
 
         // Act
-        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var response = await _client.GetAsync("/Journey/Unknown_Action", _cancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(NotFound);
@@ -388,6 +420,39 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
         steps
             .Select(x => x.GetTitle())
             .ShouldBeSubsetOf(["This is a fake step 1", "This is a fake step 2"]);
+    }
+
+    [Fact]
+    public async Task Each_step_is_identified_by_its_key_so_content_can_link_to_it()
+    {
+        // Arrange
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        _getCensusJourneyHandler
+            .Handle(Arg.Any<GetCensusJourneyQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                AGetCensusJourneyResponse()
+                    .WithContent(
+                        ACensusJourneyContentResponse()
+                            .WithStep("check-census-dates", "Check the census dates")
+                            .WithStep(string.Empty, "Step without a key")
+                            .WithStep("submit-return", "Submit your return")
+                    )
+                    .AsSuccess()
+            );
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        journeyPage
+            .GetStepsComponent()
+            .GetSteps()
+            .Select(step => step.GetId())
+            .ShouldBe(["check-census-dates", "step-2", "submit-return"]);
     }
 
     [Fact]

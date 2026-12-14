@@ -37,6 +37,7 @@ public class StepByStepViewModelCollection
 
         var model = new StepByStepViewModel(Steps.Count + 1)
         {
+            Key = step.Key,
             Title = step.Title,
             Content = HtmlContentHelper.AddClassesToNodes(step.Body, requiredClasses),
             IsOpen = step.IsOpen,
