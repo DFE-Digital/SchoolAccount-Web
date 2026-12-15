@@ -108,7 +108,7 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
 
         // Assert
         response.StatusCode.ShouldBe(Redirect);
-        response.Headers.Location.ShouldNotBeNull().OriginalString.ShouldBe(JourneyUrl);
+        response.Headers.Location.ShouldNotBeNull().OriginalString.ShouldBe("/Journey");
     }
 
     [Fact]

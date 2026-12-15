@@ -19,20 +19,24 @@ public class JourneyController(
     IOptions<CensusSettings> censusSettings
 ) : Controller
 {
-    // Keeps links, bookmarks and sign-in return URLs to /Journey working
     [HttpGet("/Journey")]
-    public IActionResult DefaultJourney()
+    public async Task<IActionResult> DefaultJourney(CancellationToken cancellationToken)
     {
-        return RedirectToAction(
-            nameof(Journey),
-            new { actionId = censusSettings.Value.CurrentOpenCensus }
-        );
+        var actionId = censusSettings.Value.CurrentOpenCensus;
+
+        return await ShowJourneyAsync(actionId, cancellationToken);
     }
 
-    // Action IDs are letters, digits, hyphens and underscores, so anything else is not found.
-    // \z rather than $, which would also allow a trailing line break
     [HttpGet(@"{actionId:regex(^[[A-Za-z0-9_-]]+\z)}")]
     public async Task<IActionResult> Journey(string actionId, CancellationToken cancellationToken)
+    {
+        return await ShowJourneyAsync(actionId, cancellationToken);
+    }
+
+    private async Task<IActionResult> ShowJourneyAsync(
+        string actionId,
+        CancellationToken cancellationToken
+    )
     {
         var isCensusClosed = await featureManager.IsEnabledAsync(FeatureFlags.CensusClosure);
 
@@ -66,6 +70,6 @@ public class JourneyController(
             isCensusClosed
         );
 
-        return View(journeyViewModel);
+        return View(nameof(Journey), journeyViewModel);
     }
 }
