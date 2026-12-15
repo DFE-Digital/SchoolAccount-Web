@@ -1,4 +1,4 @@
-using SchoolAccount.Application.Abstractions.Clients;
+using SchoolAccount.Application.Abstractions.Clients.Feedback;
 using SchoolAccount.Application.Abstractions.Messaging;
 using SchoolAccount.SharedKernel;
 

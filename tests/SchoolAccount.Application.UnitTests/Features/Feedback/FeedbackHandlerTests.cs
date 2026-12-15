@@ -1,5 +1,5 @@
 using NSubstitute;
-using SchoolAccount.Application.Abstractions.Clients;
+using SchoolAccount.Application.Abstractions.Clients.Feedback;
 using SchoolAccount.Application.Features.Feedback;
 using SchoolAccount.SharedKernel;
 using Shouldly;

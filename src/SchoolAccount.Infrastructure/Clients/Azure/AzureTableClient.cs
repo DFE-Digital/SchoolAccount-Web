@@ -1,6 +1,6 @@
 using Azure;
 using Azure.Data.Tables;
-using SchoolAccount.Application.Abstractions.Clients;
+using SchoolAccount.Application.Abstractions.Clients.Feedback;
 using SchoolAccount.SharedKernel;
 
 namespace SchoolAccount.Infrastructure.Clients.Azure;
