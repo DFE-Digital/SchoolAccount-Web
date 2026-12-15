@@ -111,7 +111,9 @@ public static class DependencyInjection
         IConfiguration configuration
     )
     {
-        services.AddFeatureManagement(configuration);
+        services
+            .AddFeatureManagement(configuration)
+            .WithTargeting<RegisteredUserTargetingContextAccessor>();
         services.Configure<ConfigurationFeatureDefinitionProviderOptions>(options =>
             options.CustomConfigurationMergingEnabled = true
         );
