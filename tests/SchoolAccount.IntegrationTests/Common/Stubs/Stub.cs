@@ -1,7 +1,7 @@
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using SchoolAccount.Application.Abstractions.Messaging;
-using SchoolAccount.Application.Features.Collect.Actions.GetAction;
+using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.Application.Features.Feedback;
 
 namespace SchoolAccount.IntegrationTests.Common.Stubs;

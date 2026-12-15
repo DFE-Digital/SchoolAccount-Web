@@ -1,0 +1,15 @@
+using SchoolAccount.Application.Abstractions.Messaging;
+using SchoolAccount.SharedKernel.Authentication;
+
+namespace SchoolAccount.Application.Features.Actions.GetAction;
+
+public record GetActionQuery : IQuery<GetActionResponse>
+{
+    public string ActionId { get; init; }
+
+    public string Id { get; init; }
+
+    public string EmailAddress { get; init; }
+
+    public Organisation Organisation { get; init; }
+}

@@ -1,5 +1,5 @@
 using NSubstitute;
-using SchoolAccount.Application.Features.Collect.Actions.GetAction;
+using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.Application.Features.Feedback;
 using SchoolAccount.IntegrationTests.Common;
 using SchoolAccount.IntegrationTests.Common.Extensions;
@@ -9,7 +9,7 @@ using SchoolAccount.SharedKernel;
 using SchoolAccount.Web.Mvc.Infrastructure;
 using Shouldly;
 using static System.Net.HttpStatusCode;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction.GetActionResponseBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Actions.GetAction.GetActionResponseBuilder;
 using static SchoolAccount.TestCommon.Constants.UrlConstants;
 
 namespace SchoolAccount.IntegrationTests.Features.Feedback;

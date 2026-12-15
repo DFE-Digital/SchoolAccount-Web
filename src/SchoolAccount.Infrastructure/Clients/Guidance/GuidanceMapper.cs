@@ -1,4 +1,4 @@
-using SchoolAccount.Application.Features.Collect.Guidance;
+using SchoolAccount.Application.Abstractions.Clients.Guidance;
 
 namespace SchoolAccount.Infrastructure.Clients.Guidance;
 

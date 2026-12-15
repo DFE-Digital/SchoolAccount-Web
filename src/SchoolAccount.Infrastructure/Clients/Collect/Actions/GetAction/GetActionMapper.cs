@@ -1,4 +1,4 @@
-using SchoolAccount.Application.Features.Collect.Actions.GetAction;
+using SchoolAccount.Application.Abstractions.Clients.Collect;
 using SchoolAccount.SharedKernel.Authentication;
 
 namespace SchoolAccount.Infrastructure.Clients.Collect.Actions.GetAction;
@@ -19,13 +19,13 @@ public static class GetActionMapper
         };
     }
 
-    public static GetActionResponse ToResponse(GetActionApiResponse response)
+    public static CollectAction ToAction(GetActionApiResponse response)
     {
-        return new GetActionResponse
+        return new CollectAction
         {
             ActionName = response.ActionName,
             Timeline = response
-                .Timeline.Select(phase => new GetActionResponsePhase
+                .Timeline.Select(phase => new CollectActionPhase
                 {
                     Key = phase.Key,
                     DateFrom = phase.DateFrom,

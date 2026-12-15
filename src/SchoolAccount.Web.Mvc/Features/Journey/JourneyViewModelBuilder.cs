@@ -1,5 +1,5 @@
-using SchoolAccount.Application.Features.Collect.Actions.GetAction;
-using SchoolAccount.Application.Features.Collect.Actions.GetActionStatuses;
+using SchoolAccount.Application.Abstractions.Clients.Collect;
+using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.SharedKernel.Authentication;
 using SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
@@ -21,8 +21,7 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
         bool isCensusClosed
     )
     {
-        var guidance = action.Guidance
-            ?? throw new InvalidOperationException("The action was returned without its guidance");
+        var guidance = action.Guidance;
 
         return new JourneyViewModel
         {

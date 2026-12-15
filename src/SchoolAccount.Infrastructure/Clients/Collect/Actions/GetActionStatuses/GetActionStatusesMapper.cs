@@ -1,4 +1,4 @@
-using SchoolAccount.Application.Features.Collect.Actions.GetActionStatuses;
+using SchoolAccount.Application.Abstractions.Clients.Collect;
 using SchoolAccount.SharedKernel.Authentication;
 
 namespace SchoolAccount.Infrastructure.Clients.Collect.Actions.GetActionStatuses;
