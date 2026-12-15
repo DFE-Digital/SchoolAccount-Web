@@ -53,6 +53,11 @@ public sealed class JourneyViewModel
         steps = Steps!;
         return Steps?.HasItems() == true;
     }
+
+    public string CurrentStatusDescription =>
+        !MatView && DisplayUnderstandStatuses
+            ? UnderstandStatuses.FirstOrDefault(s => s.Name == Status)?.Description ?? string.Empty
+            : string.Empty;
 }
 
 public sealed class ImportantDate

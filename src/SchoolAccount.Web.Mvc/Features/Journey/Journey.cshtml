@@ -22,8 +22,45 @@
 
         @if (!Model.MatView)
         {
-            <strong
-                class="govuk-tag govuk-tag--grey status-tag govuk-!-margin-bottom-6 govuk-tag--wide">@Model.Status</strong>
+            <h2 class="govuk-heading-m">Current status</h2>
+
+            <strong class="govuk-tag govuk-tag--grey status-tag govuk-!-margin-bottom-6 govuk-tag--wide">
+                @Model.Status
+            </strong>
+
+            @if (Model.DisplayUnderstandStatuses)
+            {
+                @if (!string.IsNullOrEmpty(Model.CurrentStatusDescription))
+                {
+                    <p class="govuk-body">@Model.CurrentStatusDescription</p>
+                }
+
+                @if (Model.StatusesUnavailable)
+                {
+                    <p class="govuk-body">
+                        Statuses are currently unavailable. When we can display status information, you can see what
+                        they mean below.
+                    </p>
+                }
+
+                <p class="govuk-body">
+                    Statuses are updated overnight. You will be emailed when the status changes.
+                </p>
+
+                <govuk-details>
+                    <govuk-details-summary analytics-id="status.details.understand-statuses">
+                        What each status means
+                    </govuk-details-summary>
+                    <govuk-details-text>
+                        <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+                            @foreach (var status in Model.UnderstandStatuses)
+                            {
+                                <li><strong>@status.Name</strong>: @status.Description</li>
+                            }
+                        </ul>
+                    </govuk-details-text>
+                </govuk-details>
+            }
         }
 
         @if (Model.DisplayOverview)
@@ -73,13 +110,14 @@
             </govuk-summary-list>
         }
 
-        @if (Model.DisplayUnderstandStatuses)
+        @if (Model is { MatView: true, DisplayUnderstandStatuses: true })
         {
             <h2 class="govuk-heading-m">About your status</h2>
 
             @if (Model.StatusesUnavailable)
             {
-                <p class="govuk-body">Statuses are currently unavailable. When we can display status information, you can see what they mean below.</p>
+                <p class="govuk-body">Statuses are currently unavailable. When we can display status information, you
+                    can see what they mean below.</p>
             }
 
             <p class="govuk-body">
