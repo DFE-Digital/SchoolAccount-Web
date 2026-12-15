@@ -1,8 +1,8 @@
 using SchoolAccount.SharedKernel.Authentication;
 using SchoolAccount.Web.Mvc.Features.Shared.Analytics;
-using SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
+using SchoolAccount.Web.Mvc.Features.Shared.SchoolsStatusDetails;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
-using static SchoolAccount.Web.Mvc.Helpers.StatusFormatter;
+using static SchoolAccount.Web.Mvc.Features.Shared.SchoolsStatusDetails.SchoolsStatusDetailsViewModel;
 
 namespace SchoolAccount.Web.Mvc.Features.Journey;
 
@@ -18,9 +18,7 @@ public sealed class JourneyViewModel
 
     public string? Overview { get; init; }
 
-    public string Status { get; init; }
-
-    public MultipleSchoolsStatusTableViewModel? MatSchoolsStatuses { get; init; }
+    public SchoolsStatusDetailsViewModel SchoolsStatusDetails { get; init; }
 
     public IReadOnlyList<ImportantDate> ImportantDates { get; init; } = [];
 
@@ -40,11 +38,10 @@ public sealed class JourneyViewModel
 
     public bool DisplayUnderstandStatuses => UnderstandStatuses.Any();
 
-    public bool AreAllSchoolStatusesUnavailable =>
-        MatSchoolsStatuses?.AllStatusesUnavailable == true;
+    public bool AreAllSchoolStatusesUnavailable => SchoolsStatusDetails.AllStatusesUnavailable;
 
-    public bool StatusesUnavailable =>
-        MatView ? AreAllSchoolStatusesUnavailable : Status is StatusUnavailableLabel;
+    public bool SchoolStatusIsUnavailableOrNoData =>
+        SchoolsStatusDetails.AllStatusesUnavailable || SchoolsStatusDetails.AllStatusesNoData;
 
     public bool IsCensusClosed { get; init; }
 
@@ -54,10 +51,23 @@ public sealed class JourneyViewModel
         return Steps?.HasItems() == true;
     }
 
-    public string CurrentStatusDescription =>
-        !MatView && DisplayUnderstandStatuses
-            ? UnderstandStatuses.FirstOrDefault(s => s.Name == Status)?.Description ?? string.Empty
-            : string.Empty;
+    public SchoolStatusDetails? SingleSchoolStatusDetails =>
+        SchoolsStatusDetails.SchoolStatuses is { Count: 1 } statusDetails ? statusDetails[0] : null;
+
+    public string CurrentStatusDescription
+    {
+        get
+        {
+            if (MatView || !DisplayUnderstandStatuses)
+            {
+                return string.Empty;
+            }
+
+            var status = SingleSchoolStatusDetails?.Status;
+            return UnderstandStatuses.FirstOrDefault(s => s.Name == status)?.Description
+                ?? string.Empty;
+        }
+    }
 }
 
 public sealed class ImportantDate

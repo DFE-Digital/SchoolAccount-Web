@@ -1,10 +1,10 @@
 using SchoolAccount.Application.Abstractions.Clients.Collect;
 using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.SharedKernel.Authentication;
-using SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
+using SchoolAccount.Web.Mvc.Features.Shared.SchoolsStatusDetails;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
 using SchoolAccount.Web.Mvc.Helpers;
-using static SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable.MultipleSchoolsStatusTableViewModel;
+using static SchoolAccount.Web.Mvc.Features.Shared.SchoolsStatusDetails.SchoolsStatusDetailsViewModel;
 
 namespace SchoolAccount.Web.Mvc.Features.Journey;
 
@@ -28,9 +28,6 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
             Title = guidance.Title,
             Caption = guidance.Caption,
             Overview = guidance.Overview,
-            Status = _statusFormatter.FormatStatus(
-                GetOrganisationStatus(action.Statuses, organisation)
-            ),
             ImportantDates = guidance
                 .ImportantDates.OrderBy(date => date.Date)
                 .Select(date => new ImportantDate
@@ -60,42 +57,26 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
             Steps = StepByStepViewModelCollection
                 .Create("Journey:StepByStep")
                 .AddSteps(guidance.Steps),
-            MatSchoolsStatuses = !organisation.IsEstablishment
-                ? new MultipleSchoolsStatusTableViewModel
-                {
-                    OrganisationName = organisation.Name,
-                    SchoolStatuses = action
-                        .Statuses.SelectMany(a =>
-                            a.Actions.Select(x => new SchoolStatus
-                            {
-                                Name = a.SchoolName,
-                                Status = _statusFormatter.FormatStatus(x.Status.Name),
-                                Errors = x.Errors,
-                                Queries = x.Queries,
-                                UpdatedAt = x.UpdatedAt is null
-                                    ? string.Empty
-                                    : CalculateLastUpdated(x.UpdatedAt.Value, isCensusClosed),
-                            })
-                        )
-                        .ToList(),
-                }
-                : null,
+            SchoolsStatusDetails = new SchoolsStatusDetailsViewModel
+            {
+                OrganisationName = organisation.Name,
+                SchoolStatuses = action
+                    .Statuses.SelectMany(a =>
+                        a.Actions.Select(x => new SchoolStatusDetails
+                        {
+                            Name = a.SchoolName,
+                            Status = _statusFormatter.FormatStatus(x.Status.Name),
+                            Errors = x.Errors,
+                            Queries = x.Queries,
+                            UpdatedAt = x.UpdatedAt is null
+                                ? string.Empty
+                                : CalculateLastUpdated(x.UpdatedAt.Value, isCensusClosed),
+                        })
+                    )
+                    .ToList(),
+            },
             IsCensusClosed = isCensusClosed,
         };
-    }
-
-    // A single school sends only itself to the statuses endpoint, so its status is its own entry
-    private static string GetOrganisationStatus(
-        IReadOnlyList<GetActionStatusesResponse> statuses,
-        Organisation organisation
-    )
-    {
-        var organisationStatus = statuses
-            .Where(status => status.Id == organisation.Id)
-            .SelectMany(status => status.Actions)
-            .FirstOrDefault();
-
-        return organisationStatus?.Status.Name ?? StatusFormatter.CollectUnavailableStatus;
     }
 
     private string CalculateLastUpdated(DateTime updatedAt, bool isCensusClosed)

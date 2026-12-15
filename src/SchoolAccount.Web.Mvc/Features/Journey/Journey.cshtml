@@ -24,9 +24,14 @@
         {
             <h2 class="govuk-heading-m">Current status</h2>
 
-            <strong class="govuk-tag govuk-tag--grey status-tag govuk-!-margin-bottom-6 govuk-tag--wide">
-                @Model.Status
-            </strong>
+            <p class="govuk-body">
+                <strong class="govuk-tag govuk-tag--grey status-tag govuk-tag--wide">@Model.SingleSchoolStatusDetails?.Status</strong>
+                @if (!Model.SchoolStatusIsUnavailableOrNoData)
+                {
+                    <strong class="govuk-tag govuk-tag--grey status-tag govuk-tag--wide">Errors: @Model.SingleSchoolStatusDetails?.Errors</strong>
+                    <strong class="govuk-tag govuk-tag--grey status-tag govuk-tag--wide">Queries: @Model.SingleSchoolStatusDetails?.Queries</strong>
+                }
+            </p>
 
             @if (Model.DisplayUnderstandStatuses)
             {
@@ -35,7 +40,7 @@
                     <p class="govuk-body">@Model.CurrentStatusDescription</p>
                 }
 
-                @if (Model.StatusesUnavailable)
+                @if (Model.AreAllSchoolStatusesUnavailable)
                 {
                     <p class="govuk-body">
                         Statuses are currently unavailable. When we can display status information, you can see what
@@ -72,8 +77,8 @@
         @if (Model.MatView)
         {
             <partial
-                name="~/Features/Shared/MultipleSchoolsStatusTable/MultipleSchoolsStatusTable.cshtml"
-                model="@Model.MatSchoolsStatuses"/>
+                name="~/Features/Shared/SchoolsStatusDetails/SchoolsStatusDetails.cshtml"
+                model="@Model.SchoolsStatusDetails"/>
         }
 
         @if (Model.TryGetSteps(out var steps))
@@ -114,7 +119,7 @@
         {
             <h2 class="govuk-heading-m">About your status</h2>
 
-            @if (Model.StatusesUnavailable)
+            @if (Model.AreAllSchoolStatusesUnavailable)
             {
                 <p class="govuk-body">Statuses are currently unavailable. When we can display status information, you
                     can see what they mean below.</p>
