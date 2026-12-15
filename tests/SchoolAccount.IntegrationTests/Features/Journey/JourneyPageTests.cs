@@ -26,6 +26,7 @@ namespace SchoolAccount.IntegrationTests.Features.Journey;
 public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory<Program>>
 {
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
+    private readonly SchoolAccountWebApplicationFactory<Program> _factory;
     private readonly HttpClient _client;
     private readonly FakeTimeProvider _timeProvider = new();
     private readonly ActionHandler _getActionHandler = Stub.ActionHandler();
@@ -34,6 +35,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
 
     public JourneyPageTests(SchoolAccountWebApplicationFactory<Program> factory)
     {
+        _factory = factory;
         _client = factory.CreateAuthorisedClient(services =>
         {
             services.StubQueryHandler(_getActionHandler);
@@ -64,14 +66,21 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     }
 
     [Fact]
-    public async Task The_journey_without_an_action_id_redirects_to_the_default_action()
+    public async Task The_journey_without_an_action_id_redirects_to_the_current_open_census()
     {
+        // Arrange
+        var client = _factory.CreateAuthorisedClient(services =>
+        {
+            services.StubQueryHandler(_getActionHandler);
+            services.UseCurrentOpenCensus("Configured_Action");
+        });
+
         // Act
-        var response = await _client.GetAsync("/Journey", _cancellationToken);
+        var response = await client.GetAsync("/Journey", _cancellationToken);
 
         // Assert
         response.StatusCode.ShouldBe(Redirect);
-        response.Headers.Location!.OriginalString.ShouldBe(JourneyUrl);
+        response.Headers.Location!.OriginalString.ShouldBe("/Journey/Configured_Action");
     }
 
     [Fact]
@@ -1073,6 +1082,6 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     {
         return AnActionStatusesResponse()
             .WithId(OrganisationConstants.FakeSchoolId)
-            .WithAction(JourneyController.DefaultActionId, status);
+            .WithAction(JourneyActionId, status);
     }
 }

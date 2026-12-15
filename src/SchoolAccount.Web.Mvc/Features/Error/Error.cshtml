@@ -1,5 +1,4 @@
 @model SchoolAccount.Web.Mvc.Features.Error.ErrorViewModel
-@using SchoolAccount.Web.Mvc.Features.Journey
 @{
     ViewData["Title"] = Model.Title;
 }
@@ -24,7 +23,7 @@
         }
 
         <p class="govuk-body">
-            <a href="@Url.Action("Journey", "Journey", new { actionId = JourneyController.DefaultActionId })" class="govuk-link">Go to the homepage</a>
+            <a href="@Url.Action("DefaultJourney", "Journey")" class="govuk-link">Go to the homepage</a>
         </p>
     </div>
 </div>

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Microsoft.FeatureManagement;
 using SchoolAccount.Application.Abstractions.Messaging;
 using SchoolAccount.Application.Features.Collect.Actions.GetAction;
@@ -14,17 +15,18 @@ public class JourneyController(
     IUserContext userContext,
     IQueryHandler<GetActionQuery, GetActionResponse> getActionHandler,
     IFeatureManager featureManager,
-    TimeProvider timeProvider
+    TimeProvider timeProvider,
+    IOptions<CensusSettings> censusSettings
 ) : Controller
 {
-    // Hardcoded until the journey is reached from a list of actions
-    public const string DefaultActionId = "SchoolCensus2026_Autumn";
-
     // Keeps links, bookmarks and sign-in return URLs to /Journey working
     [HttpGet("/Journey")]
     public IActionResult DefaultJourney()
     {
-        return RedirectToAction(nameof(Journey), new { actionId = DefaultActionId });
+        return RedirectToAction(
+            nameof(Journey),
+            new { actionId = censusSettings.Value.CurrentOpenCensus }
+        );
     }
 
     // Action IDs are letters, digits, hyphens and underscores, so anything else is not found.

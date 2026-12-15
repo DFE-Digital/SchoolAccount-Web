@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using Microsoft.FeatureManagement;
 using SchoolAccount.Application.Abstractions.Messaging;
 using SchoolAccount.IntegrationTests.Common.Fakes;
+using SchoolAccount.Web.Mvc.Features.Journey;
 
 namespace SchoolAccount.IntegrationTests.Common.Extensions;
 
@@ -37,6 +39,21 @@ public static class ServiceCollectionExtensions
     /// Replaces the app's feature flag lookup with <paramref name="featureFlags"/>, which reports
     /// every flag as on unless the test has switched it off.
     /// </summary>
+    /// <summary>
+    /// Sets the current open census, which /Journey and sign-in open, rather than taking it from appsettings.
+    /// </summary>
+    public static IServiceCollection UseCurrentOpenCensus(
+        this IServiceCollection services,
+        string actionId
+    )
+    {
+        return services.Replace(
+            ServiceDescriptor.Singleton(
+                Options.Create(new CensusSettings { CurrentOpenCensus = actionId })
+            )
+        );
+    }
+
     public static IServiceCollection UseTestFeatureFlags(
         this IServiceCollection services,
         TestFeatureFlags featureFlags
