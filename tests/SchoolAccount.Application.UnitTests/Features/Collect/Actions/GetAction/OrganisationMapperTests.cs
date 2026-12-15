@@ -1,6 +1,6 @@
 using SchoolAccount.SharedKernel.Authentication;
 using Shouldly;
-using static SchoolAccount.Application.Features.Collect.Actions.GetAction.OrganisationMapper;
+using static SchoolAccount.Application.Features.Actions.GetAction.OrganisationMapper;
 using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Academies.GetAcademyEstablishmentResponseBuilder;
 
 namespace SchoolAccount.Application.UnitTests.Features.Collect.Actions.GetAction;

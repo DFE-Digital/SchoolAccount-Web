@@ -1,4 +1,4 @@
-using SchoolAccount.Application.Features.Collect.Actions.GetAction;
+using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.SharedKernel.Authentication;
 
 namespace SchoolAccount.Infrastructure.Clients.Collect.Actions.GetAction;

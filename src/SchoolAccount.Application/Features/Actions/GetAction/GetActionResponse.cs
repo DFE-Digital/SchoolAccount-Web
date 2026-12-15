@@ -1,8 +1,8 @@
-using SchoolAccount.Application.Features.Collect.Actions.GetActionStatuses;
+using SchoolAccount.Application.Features.Actions.GetActionStatuses;
 using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
 
-namespace SchoolAccount.Application.Features.Collect.Actions.GetAction;
+namespace SchoolAccount.Application.Features.Actions.GetAction;
 
 public record GetActionResponse
 {

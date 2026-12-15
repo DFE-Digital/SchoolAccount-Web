@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.FeatureManagement;
 using SchoolAccount.Application.Abstractions.Messaging;
-using SchoolAccount.Application.Features.Collect.Actions.GetAction;
+using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.Web.Mvc.Infrastructure;
 

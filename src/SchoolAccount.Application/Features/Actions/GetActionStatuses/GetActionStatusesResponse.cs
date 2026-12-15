@@ -1,4 +1,4 @@
-namespace SchoolAccount.Application.Features.Collect.Actions.GetActionStatuses;
+namespace SchoolAccount.Application.Features.Actions.GetActionStatuses;
 
 public record GetActionStatusesResponse
 {

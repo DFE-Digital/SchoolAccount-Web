@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
-using SchoolAccount.Application.Features.Collect.Actions.GetAction;
+using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.IntegrationTests.Common;
 using SchoolAccount.IntegrationTests.Common.Extensions;
 using SchoolAccount.IntegrationTests.Common.Fakes;

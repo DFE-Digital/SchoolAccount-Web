@@ -2,7 +2,7 @@ using SchoolAccount.Application.Features.Academies;
 using SchoolAccount.SharedKernel.Authentication;
 using static SchoolAccount.SharedKernel.Authentication.Organisation;
 
-namespace SchoolAccount.Application.Features.Collect.Actions.GetAction;
+namespace SchoolAccount.Application.Features.Actions.GetAction;
 
 public static class OrganisationMapper
 {

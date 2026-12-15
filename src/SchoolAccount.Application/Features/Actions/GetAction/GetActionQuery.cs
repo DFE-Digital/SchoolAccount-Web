@@ -1,7 +1,7 @@
 using SchoolAccount.Application.Abstractions.Messaging;
 using SchoolAccount.SharedKernel.Authentication;
 
-namespace SchoolAccount.Application.Features.Collect.Actions.GetAction;
+namespace SchoolAccount.Application.Features.Actions.GetAction;
 
 public record GetActionQuery : IQuery<GetActionResponse>
 {

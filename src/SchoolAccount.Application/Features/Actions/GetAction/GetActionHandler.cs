@@ -2,9 +2,9 @@ using SchoolAccount.Application.Abstractions.Clients;
 using SchoolAccount.Application.Abstractions.Messaging;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
-using static SchoolAccount.Application.Features.Collect.Actions.GetAction.OrganisationMapper;
+using static SchoolAccount.Application.Features.Actions.GetAction.OrganisationMapper;
 
-namespace SchoolAccount.Application.Features.Collect.Actions.GetAction;
+namespace SchoolAccount.Application.Features.Actions.GetAction;
 
 public class GetActionHandler(
     ICollectApiClient collectApiClient,
