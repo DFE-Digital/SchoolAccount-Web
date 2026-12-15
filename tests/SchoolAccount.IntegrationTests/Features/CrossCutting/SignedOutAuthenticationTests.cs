@@ -8,7 +8,7 @@ using SchoolAccount.TestCommon.Constants;
 using Shouldly;
 using static System.Net.HttpStatusCode;
 using static SchoolAccount.IntegrationTests.Common.MockOidcHandler;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction.GetActionResponseBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Actions.GetAction.GetActionResponseBuilder;
 using static SchoolAccount.TestCommon.Constants.UrlConstants;
 
 namespace SchoolAccount.IntegrationTests.Features.CrossCutting;

@@ -2,10 +2,10 @@ using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.Application.Features.Actions.GetActionStatuses;
 using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
-using SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetActionStatuses;
+using SchoolAccount.TestCommon.Builders.Features.Actions.GetActionStatuses;
 using SchoolAccount.TestCommon.Builders.Features.Collect.Guidance;
 
-namespace SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction;
+namespace SchoolAccount.TestCommon.Builders.Features.Actions.GetAction;
 
 public class GetActionResponseBuilder
 {

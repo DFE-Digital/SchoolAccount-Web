@@ -6,14 +6,14 @@ using SchoolAccount.Application.Features.Actions.GetActionStatuses;
 using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
-using SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetAction;
+using SchoolAccount.TestCommon.Builders.Features.Actions.GetAction;
 using Shouldly;
 using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Academies.GetAcademyEstablishmentResponseBuilder;
 using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Academies.GetAcademyTrustResponseBuilder;
 using static SchoolAccount.SharedKernel.Authentication.Organisation;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.Actions.GetActionStatuses.GetActionStatusesResponseBuilder;
+using static SchoolAccount.TestCommon.Builders.Features.Actions.GetActionStatuses.GetActionStatusesResponseBuilder;
 
-namespace SchoolAccount.Application.UnitTests.Features.Collect.Actions.GetAction;
+namespace SchoolAccount.Application.UnitTests.Features.Actions.GetAction;
 
 public class GetActionHandlerTests
 {
