@@ -5,8 +5,7 @@ using Azure.Core;
 using Azure.Storage.Blobs;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using SchoolAccount.Application.Abstractions.Clients;
-using SchoolAccount.Application.Features.Collect.Guidance;
+using SchoolAccount.Application.Abstractions.Clients.Guidance;
 using SchoolAccount.Infrastructure.Config;
 using SchoolAccount.SharedKernel;
 

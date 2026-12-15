@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using SchoolAccount.Application.Abstractions.Clients;
+using SchoolAccount.Application.Abstractions.Clients.Guidance;
 using SchoolAccount.Infrastructure.Clients.Academies;
 using SchoolAccount.Infrastructure.Clients.Azure;
 using SchoolAccount.Infrastructure.Clients.Collect;

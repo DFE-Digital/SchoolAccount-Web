@@ -1,5 +1,5 @@
+using SchoolAccount.Application.Abstractions.Clients.Guidance;
 using SchoolAccount.Application.Extensions;
-using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.Web.Mvc.Helpers;
 
 namespace SchoolAccount.Web.Mvc.Features.Shared.StepByStep;

@@ -1,4 +1,5 @@
 using SchoolAccount.Application.Abstractions.Clients;
+using SchoolAccount.Application.Abstractions.Clients.Guidance;
 using SchoolAccount.Application.Abstractions.Messaging;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;

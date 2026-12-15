@@ -1,9 +1,9 @@
+using SchoolAccount.Application.Abstractions.Clients.Guidance;
 using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.Application.Features.Actions.GetActionStatuses;
-using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
+using SchoolAccount.TestCommon.Builders.Abstractions.Clients.Guidance;
 using SchoolAccount.TestCommon.Builders.Features.Actions.GetActionStatuses;
-using SchoolAccount.TestCommon.Builders.Features.Collect.Guidance;
 
 namespace SchoolAccount.TestCommon.Builders.Features.Actions.GetAction;
 

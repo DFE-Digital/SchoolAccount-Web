@@ -1,7 +1,6 @@
-using SchoolAccount.Application.Features.Collect.Guidance;
 using SchoolAccount.SharedKernel;
 
-namespace SchoolAccount.Application.Abstractions.Clients;
+namespace SchoolAccount.Application.Abstractions.Clients.Guidance;
 
 public interface IGuidanceClient
 {

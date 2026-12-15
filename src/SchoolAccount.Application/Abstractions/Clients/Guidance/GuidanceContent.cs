@@ -1,4 +1,4 @@
-namespace SchoolAccount.Application.Features.Collect.Guidance;
+namespace SchoolAccount.Application.Abstractions.Clients.Guidance;
 
 public record GuidanceContent
 {

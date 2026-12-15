@@ -13,11 +13,11 @@ using SchoolAccount.Web.Mvc.Features.Journey;
 using SchoolAccount.Web.Mvc.Infrastructure;
 using Shouldly;
 using static System.Net.HttpStatusCode;
+using static SchoolAccount.TestCommon.Builders.Abstractions.Clients.Guidance.GuidanceContentBuilder;
+using static SchoolAccount.TestCommon.Builders.Abstractions.Clients.Guidance.GuidanceImportantDateBuilder;
+using static SchoolAccount.TestCommon.Builders.Abstractions.Clients.Guidance.GuidanceUnderstandStatusBuilder;
 using static SchoolAccount.TestCommon.Builders.Features.Actions.GetAction.GetActionResponseBuilder;
 using static SchoolAccount.TestCommon.Builders.Features.Actions.GetActionStatuses.GetActionStatusesResponseBuilder;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.Guidance.GuidanceContentBuilder;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.Guidance.GuidanceImportantDateBuilder;
-using static SchoolAccount.TestCommon.Builders.Features.Collect.Guidance.GuidanceUnderstandStatusBuilder;
 using static SchoolAccount.TestCommon.Constants.UrlConstants;
 using static SchoolAccount.Web.Mvc.Helpers.StatusFormatter;
 

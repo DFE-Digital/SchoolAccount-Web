@@ -1,6 +1,6 @@
-using SchoolAccount.Application.Features.Collect.Guidance;
+using SchoolAccount.Application.Abstractions.Clients.Guidance;
 
-namespace SchoolAccount.TestCommon.Builders.Features.Collect.Guidance;
+namespace SchoolAccount.TestCommon.Builders.Abstractions.Clients.Guidance;
 
 public class GuidanceContentBuilder
 {
