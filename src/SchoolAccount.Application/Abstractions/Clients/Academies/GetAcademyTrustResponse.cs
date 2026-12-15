@@ -1,4 +1,4 @@
-namespace SchoolAccount.Application.Features.Academies;
+namespace SchoolAccount.Application.Abstractions.Clients.Academies;
 
 public record GetAcademyTrustResponse
 {

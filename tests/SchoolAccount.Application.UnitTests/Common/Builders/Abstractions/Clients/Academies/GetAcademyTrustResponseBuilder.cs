@@ -1,6 +1,6 @@
-using SchoolAccount.Application.Features.Academies;
+using SchoolAccount.Application.Abstractions.Clients.Academies;
 
-namespace SchoolAccount.Application.UnitTests.Common.Builders.Features.Academies;
+namespace SchoolAccount.Application.UnitTests.Common.Builders.Abstractions.Clients.Academies;
 
 public class GetAcademyTrustResponseBuilder
 {

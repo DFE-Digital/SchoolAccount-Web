@@ -1,7 +1,6 @@
-using SchoolAccount.Application.Features.Academies;
 using SchoolAccount.SharedKernel;
 
-namespace SchoolAccount.Application.Abstractions.Clients;
+namespace SchoolAccount.Application.Abstractions.Clients.Academies;
 
 public interface IAcademiesApiClient
 {

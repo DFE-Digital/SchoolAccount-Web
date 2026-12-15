@@ -1,15 +1,15 @@
 using NSubstitute;
 using SchoolAccount.Application.Abstractions.Clients;
+using SchoolAccount.Application.Abstractions.Clients.Academies;
 using SchoolAccount.Application.Abstractions.Clients.Guidance;
-using SchoolAccount.Application.Features.Academies;
 using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.Application.Features.Actions.GetActionStatuses;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
 using SchoolAccount.TestCommon.Builders.Features.Actions.GetAction;
 using Shouldly;
-using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Academies.GetAcademyEstablishmentResponseBuilder;
-using static SchoolAccount.Application.UnitTests.Common.Builders.Features.Academies.GetAcademyTrustResponseBuilder;
+using static SchoolAccount.Application.UnitTests.Common.Builders.Abstractions.Clients.Academies.GetAcademyEstablishmentResponseBuilder;
+using static SchoolAccount.Application.UnitTests.Common.Builders.Abstractions.Clients.Academies.GetAcademyTrustResponseBuilder;
 using static SchoolAccount.SharedKernel.Authentication.Organisation;
 using static SchoolAccount.TestCommon.Builders.Features.Actions.GetActionStatuses.GetActionStatusesResponseBuilder;
 

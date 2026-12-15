@@ -1,4 +1,4 @@
-using SchoolAccount.Application.Features.Academies;
+using SchoolAccount.Application.Abstractions.Clients.Academies;
 using SchoolAccount.SharedKernel.Authentication;
 using static SchoolAccount.SharedKernel.Authentication.Organisation;
 

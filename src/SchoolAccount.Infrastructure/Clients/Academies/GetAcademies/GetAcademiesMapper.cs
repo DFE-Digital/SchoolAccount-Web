@@ -1,5 +1,5 @@
 using GovUK.Dfe.AcademiesApi.Client.Contracts;
-using SchoolAccount.Application.Features.Academies;
+using SchoolAccount.Application.Abstractions.Clients.Academies;
 
 namespace SchoolAccount.Infrastructure.Clients.Academies.GetAcademies;
 
