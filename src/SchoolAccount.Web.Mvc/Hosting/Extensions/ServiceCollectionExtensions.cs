@@ -36,7 +36,14 @@ public static class ServiceCollectionExtensions
                     );
                 }
 
-                services.AddOpenTelemetry().UseAzureMonitor();
+                // The trace-based log sampler drops every log written during a request. It checks
+                // for the Recorded trace flag by equality, and System.Diagnostics.DiagnosticSource 11
+                // (which our dependencies pull in) also sets RandomTraceId on request activities.
+                // Fixed upstream but only in exporter 1.11.0-beta.1 so far. Remove this once a
+                // stable distro has the fix: https://github.com/Azure/azure-sdk-for-net/issues/61704
+                services
+                    .AddOpenTelemetry()
+                    .UseAzureMonitor(options => options.EnableTraceBasedLogsSampler = false);
                 break;
 
             case TelemetryDestination.Otlp:
