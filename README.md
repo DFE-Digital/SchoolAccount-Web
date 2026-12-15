@@ -126,17 +126,18 @@ To enable client-side analytics locally, configure the following values:
   "ClientAnalytics": {
     "Enabled": true
   },
-  "APPLICATIONINSIGHTS_CONNECTION_STRING": "<APPLICATION-INSIGHTS-CONNECTION-STRING>"
+  "APPLICATIONINSIGHTS_CONNECTION_STRING_BROWSER": "<BROWSER-APPLICATION-INSIGHTS-CONNECTION-STRING>"
 }
 ```
 
-The development connection string is available in the team's Azure Key Vault under
-`app-insights-connection-string`. If you don't have access, ask a team member.
+The browser SDK reads `APPLICATIONINSIGHTS_CONNECTION_STRING_BROWSER`, not the server's
+`APPLICATIONINSIGHTS_CONNECTION_STRING`. Don't set it to the dev site's browser connection string, or local
+page views and clicks will be mixed in with the dev site's analytics. Leave it unset and the SDK isn't loaded.
 
 To configure these values using .NET User Secrets, run the following commands from the repository root:
 
 ```bash
-dotnet user-secrets set "APPLICATIONINSIGHTS_CONNECTION_STRING" "<APPLICATION-INSIGHTS-CONNECTION-STRING>" --project src/SchoolAccount.Web.Mvc
+dotnet user-secrets set "APPLICATIONINSIGHTS_CONNECTION_STRING_BROWSER" "<BROWSER-APPLICATION-INSIGHTS-CONNECTION-STRING>" --project src/SchoolAccount.Web.Mvc
 dotnet user-secrets set "ClientAnalytics:Enabled" "true" --project src/SchoolAccount.Web.Mvc
 ```
 
