@@ -5,6 +5,7 @@ using Microsoft.FeatureManagement;
 using SchoolAccount.Web.Mvc.Authentication;
 using SchoolAccount.Web.Mvc.Authentication.Extensions;
 using SchoolAccount.Web.Mvc.Features.Header;
+using SchoolAccount.Web.Mvc.Features.Journey;
 using SchoolAccount.Web.Mvc.Hosting.Extensions;
 using SchoolAccount.Web.Mvc.Infrastructure;
 
@@ -28,6 +29,7 @@ public static class DependencyInjection
         services.AddGovUkFrontend();
         services.AddScoped<IHeaderContentProvider, HeaderContentProvider>();
         services.AddCustomFeatureManagement(configuration);
+        services.AddCensusSettings(configuration);
 
         if (env.IsDevelopment())
         {
@@ -90,6 +92,18 @@ public static class DependencyInjection
         {
             return false;
         }
+    }
+
+    private static void AddCensusSettings(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
+    {
+        services
+            .AddOptions<CensusSettings>()
+            .Bind(configuration.GetSection(CensusSettings.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
     }
 
     private static void AddCustomFeatureManagement(

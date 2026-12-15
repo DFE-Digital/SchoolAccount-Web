@@ -22,8 +22,10 @@ public class SignedInAuthorisationTests : IClassFixture<SchoolAccountWebApplicat
     public SignedInAuthorisationTests(SchoolAccountWebApplicationFactory<Program> factory)
     {
         _client = factory.CreateAuthorisedClient(services =>
-            services.StubQueryHandler(_getActionHandler)
-        );
+        {
+            services.StubQueryHandler(_getActionHandler);
+            services.UseCurrentOpenCensus(JourneyActionId);
+        });
     }
 
     [Theory]

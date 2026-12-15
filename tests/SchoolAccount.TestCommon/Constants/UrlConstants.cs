@@ -10,7 +10,8 @@ public static class UrlConstants
     public const string FeedbackFooterThanksUrl = "#feedback-thanks";
     public const string FeedbackPageThanksUrl = "/Feedback#feedback-thanks";
     public const string FeedbackSubmissionUrl = "/Feedback/Submit";
-    public const string JourneyUrl = "/Journey/SchoolCensus2026_Autumn";
+    public const string JourneyActionId = "SchoolCensus2026_Autumn";
+    public const string JourneyUrl = $"/Journey/{JourneyActionId}";
     public const string JourneyInitialCensusUrl = "/Journey?census=1";
     public const string JourneyReturnUrl = "/?ReturnUrl=%2FJourney%2FSchoolCensus2026_Autumn";
     public const string LoggedOutUrl = "/Account/LoggedOut";
