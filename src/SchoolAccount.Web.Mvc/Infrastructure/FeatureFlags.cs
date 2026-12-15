@@ -7,4 +7,5 @@ public static class FeatureFlags
         "MultiSchoolsStatusTableErrorsAndQueries";
     public const string CensusClosure = "CensusClosure";
     public const string DsiAuthorizationCodeFlow = "DsiAuthorizationCodeFlow";
+    public const string GuidanceStyle = "GuidanceStyle";
 }

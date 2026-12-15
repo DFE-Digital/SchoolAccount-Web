@@ -2,6 +2,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.FeatureManagement;
+using Microsoft.FeatureManagement.FeatureFilters;
+using NSubstitute;
 using SchoolAccount.Web.Mvc.Infrastructure;
 using Shouldly;
 
@@ -74,5 +76,45 @@ public class FeatureFlagsTests
 
         // Assert
         isEnabled.ShouldBe(expectedIsEnabled);
+    }
+
+    [Theory]
+    [InlineData("GuidanceVariant:links", GuidanceStyles.Links)]
+    [InlineData("GuidanceVariant:step-by-step", GuidanceStyles.StepByStep)]
+    [InlineData(null, GuidanceStyles.StepByStep)]
+    public async Task Guidance_style_follows_the_users_guidance_variant_group(
+        string? group,
+        string expectedGuidanceStyle
+    )
+    {
+        // Arrange
+        var configuration = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: false)
+            .Build();
+
+        var targetingContextAccessor = Substitute.For<ITargetingContextAccessor>();
+        targetingContextAccessor
+            .GetContextAsync()
+            .Returns(
+                new TargetingContext { UserId = "user-id", Groups = group is null ? [] : [group] }
+            );
+
+        await using var serviceProvider = new ServiceCollection()
+            .AddLogging()
+            .AddSingleton(targetingContextAccessor)
+            .AddFeatureManagement(configuration)
+            .Services.BuildServiceProvider();
+
+        var featureManager = serviceProvider.GetRequiredService<IVariantFeatureManager>();
+
+        // Act
+        var variant = await featureManager.GetVariantAsync(
+            FeatureFlags.GuidanceStyle,
+            TestContext.Current.CancellationToken
+        );
+
+        // Assert
+        variant.ShouldNotBeNull().Name.ShouldBe(expectedGuidanceStyle);
     }
 }

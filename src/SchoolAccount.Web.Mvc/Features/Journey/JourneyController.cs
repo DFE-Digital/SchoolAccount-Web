@@ -14,7 +14,7 @@ namespace SchoolAccount.Web.Mvc.Features.Journey;
 public class JourneyController(
     IUserContext userContext,
     IQueryHandler<GetActionQuery, GetActionResponse> getActionHandler,
-    IFeatureManager featureManager,
+    IVariantFeatureManager featureManager,
     TimeProvider timeProvider,
     IOptions<CensusSettings> censusSettings
 ) : Controller
@@ -38,7 +38,14 @@ public class JourneyController(
         CancellationToken cancellationToken
     )
     {
-        var isCensusClosed = await featureManager.IsEnabledAsync(FeatureFlags.CensusClosure);
+        var isCensusClosed = await featureManager.IsEnabledAsync(
+            FeatureFlags.CensusClosure,
+            cancellationToken
+        );
+        var guidanceStyle = await featureManager.GetVariantAsync(
+            FeatureFlags.GuidanceStyle,
+            cancellationToken
+        );
 
         var query = new GetActionQuery
         {
@@ -67,7 +74,8 @@ public class JourneyController(
             userContext.Name,
             actionResult.Value,
             userContext.Organisation!,
-            isCensusClosed
+            isCensusClosed,
+            guidanceStyle?.Name ?? GuidanceStyles.StepByStep
         );
 
         return View(nameof(Journey), journeyViewModel);

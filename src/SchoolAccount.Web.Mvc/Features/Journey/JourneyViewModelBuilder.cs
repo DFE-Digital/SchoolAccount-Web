@@ -18,7 +18,8 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
         string? user,
         GetActionResponse action,
         Organisation organisation,
-        bool isCensusClosed
+        bool isCensusClosed,
+        string guidanceStyle
     )
     {
         var guidance = action.Guidance;
@@ -82,6 +83,7 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
                 }
                 : null,
             IsCensusClosed = isCensusClosed,
+            GuidanceStyle = guidanceStyle,
         };
     }
 

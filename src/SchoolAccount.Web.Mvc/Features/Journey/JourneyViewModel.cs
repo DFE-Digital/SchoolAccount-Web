@@ -2,6 +2,7 @@ using SchoolAccount.SharedKernel.Authentication;
 using SchoolAccount.Web.Mvc.Features.Shared.Analytics;
 using SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
+using SchoolAccount.Web.Mvc.Infrastructure;
 using static SchoolAccount.Web.Mvc.Helpers.StatusFormatter;
 
 namespace SchoolAccount.Web.Mvc.Features.Journey;
@@ -47,6 +48,11 @@ public sealed class JourneyViewModel
         MatView ? AreAllSchoolStatusesUnavailable : Status is StatusUnavailableLabel;
 
     public bool IsCensusClosed { get; init; }
+
+    /// <summary>
+    /// The guidance A/B test variant the user is in, one of <see cref="GuidanceStyles"/>.
+    /// </summary>
+    public required string GuidanceStyle { get; init; }
 
     public bool TryGetSteps(out StepByStepViewModelCollection steps)
     {

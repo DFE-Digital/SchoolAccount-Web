@@ -11,6 +11,11 @@ public class JourneyPage : AngleSharpPage
         );
     }
 
+    public string? GetGuidanceStyle()
+    {
+        return Document.QuerySelector("[data-guidance-style]")?.GetAttribute("data-guidance-style");
+    }
+
     public string? GetFirstTag()
     {
         return GetTextBySelector(".govuk-tag");
