@@ -63,6 +63,26 @@ public class ServiceCollectionExtensionsTests
     }
 
     [Fact]
+    public void Sends_feature_flag_evaluations_when_the_destination_is_azure_monitor()
+    {
+        // Arrange
+        using var configuration = BuildConfiguration(
+            (_destination, nameof(TelemetryDestination.AzureMonitor)),
+            (ConnectionStringEnvironmentVariable, _connectionString)
+        );
+
+        // Act
+        _services.AddConfiguredOpenTelemetry(configuration, HostEnvironment("Prod"));
+
+        // Assert
+        _services.ShouldContain(descriptor =>
+            descriptor.ServiceType == typeof(IHostedService)
+            && descriptor.ImplementationType != null
+            && descriptor.ImplementationType.Name == "FeatureEvaluationEventPublisherHostedService"
+        );
+    }
+
+    [Fact]
     public void Exports_logs_traces_and_metrics_over_otlp_when_the_destination_is_otlp()
     {
         // Arrange

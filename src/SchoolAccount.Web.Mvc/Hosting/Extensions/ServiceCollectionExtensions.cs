@@ -1,6 +1,7 @@
 using Azure.Identity;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.FeatureManagement;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Trace;
@@ -36,7 +37,9 @@ public static class ServiceCollectionExtensions
                     );
                 }
 
-                services.AddOpenTelemetry().UseAzureMonitor();
+                var openTelemetry = services.AddOpenTelemetry();
+                openTelemetry.AddFeatureManagementProcessors();
+                openTelemetry.UseAzureMonitor();
                 break;
 
             case TelemetryDestination.Otlp:
