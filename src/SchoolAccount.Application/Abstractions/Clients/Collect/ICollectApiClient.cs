@@ -1,4 +1,3 @@
-using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
 
@@ -14,7 +13,7 @@ public interface ICollectApiClient
         CancellationToken cancellationToken
     );
 
-    Task<Result<GetActionResponse>> GetAction(
+    Task<Result<CollectAction>> GetAction(
         string actionId,
         string id,
         string emailAddress,

@@ -8,7 +8,7 @@ namespace SchoolAccount.Infrastructure.UnitTests.Clients.Collect.Actions.GetActi
 public class GetActionMapperTests
 {
     [Fact]
-    public void An_action_is_mapped_to_a_response()
+    public void An_api_response_is_mapped_to_an_action()
     {
         // Arrange
         var guidanceUrl = new Uri("https://example.com/guidance");
@@ -22,7 +22,7 @@ public class GetActionMapperTests
         };
 
         // Act
-        var response = GetActionMapper.ToResponse(apiResponse);
+        var response = GetActionMapper.ToAction(apiResponse);
 
         // Assert
         response.ShouldSatisfyAllConditions(
@@ -50,7 +50,7 @@ public class GetActionMapperTests
         };
 
         // Act
-        var response = GetActionMapper.ToResponse(apiResponse);
+        var response = GetActionMapper.ToAction(apiResponse);
 
         // Assert
         response.ShouldSatisfyAllConditions(
@@ -97,7 +97,7 @@ public class GetActionMapperTests
         };
 
         // Act
-        var response = GetActionMapper.ToResponse(apiResponse);
+        var response = GetActionMapper.ToAction(apiResponse);
 
         // Assert
         response.Timeline.ShouldBeEmpty();
@@ -115,7 +115,7 @@ public class GetActionMapperTests
         };
 
         // Act
-        var response = GetActionMapper.ToResponse(apiResponse);
+        var response = GetActionMapper.ToAction(apiResponse);
 
         // Assert
         response.GuidanceUrl.ShouldBeNull();

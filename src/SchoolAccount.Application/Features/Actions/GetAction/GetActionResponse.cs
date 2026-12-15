@@ -16,7 +16,7 @@ public record GetActionResponse
 
     public bool Interested { get; init; }
 
-    public GuidanceContent? Guidance { get; init; }
+    public required GuidanceContent Guidance { get; init; }
 
     public IReadOnlyList<GetActionStatusesResponse> Statuses { get; init; } = [];
 }

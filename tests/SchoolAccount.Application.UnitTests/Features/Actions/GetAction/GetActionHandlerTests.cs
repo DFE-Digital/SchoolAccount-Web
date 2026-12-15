@@ -5,11 +5,11 @@ using SchoolAccount.Application.Abstractions.Clients.Guidance;
 using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
-using SchoolAccount.TestCommon.Builders.Features.Actions.GetAction;
 using Shouldly;
 using static SchoolAccount.Application.UnitTests.Common.Builders.Abstractions.Clients.Academies.GetAcademyEstablishmentResponseBuilder;
 using static SchoolAccount.Application.UnitTests.Common.Builders.Abstractions.Clients.Academies.GetAcademyTrustResponseBuilder;
 using static SchoolAccount.SharedKernel.Authentication.Organisation;
+using static SchoolAccount.TestCommon.Builders.Abstractions.Clients.Collect.CollectActionBuilder;
 using static SchoolAccount.TestCommon.Builders.Abstractions.Clients.Collect.GetActionStatusesResponseBuilder;
 
 namespace SchoolAccount.Application.UnitTests.Features.Actions.GetAction;
@@ -111,7 +111,14 @@ public class GetActionHandlerTests
     public async Task The_action_is_returned_with_its_guidance_and_statuses()
     {
         // Arrange
-        var action = AnActionWithGuidanceUrl();
+        var openDate = new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.FromHours(1));
+        var action = ACollectAction()
+            .WithActionName("Autumn school census")
+            .WithGuidanceUrl(_guidanceUrl)
+            .WithCurrentState(ActionState.Familiarisation)
+            .WithInterested(false)
+            .WithPhase("Open", openDate)
+            .Build();
         var guidance = CreateGuidance();
         var status = AnActionStatusesResponse().Build();
         CollectClientReturns(action);
@@ -124,7 +131,12 @@ public class GetActionHandlerTests
         // Assert
         result.IsSuccess.ShouldBeTrue();
         result.Value.ShouldSatisfyAllConditions(
-            value => value.ActionName.ShouldBe(action.ActionName),
+            value => value.ActionName.ShouldBe("Autumn school census"),
+            value => value.GuidanceUrl.ShouldBe(_guidanceUrl),
+            value => value.CurrentState.ShouldBe(ActionState.Familiarisation),
+            value => value.Interested.ShouldBeFalse(),
+            value => value.Timeline.ShouldHaveSingleItem().Key.ShouldBe("Open"),
+            value => value.Timeline.ShouldHaveSingleItem().DateFrom.ShouldBe(openDate),
             value => value.Guidance.ShouldBe(guidance),
             value => value.Statuses.ShouldBe([status])
         );
@@ -135,7 +147,7 @@ public class GetActionHandlerTests
     {
         // Arrange
         var error = Error.NotFound("Action.NotFound", "The action could not be found.");
-        CollectClientReturns(Result.Failure<GetActionResponse>(error));
+        CollectClientReturns(Result.Failure<CollectAction>(error));
 
         // Act
         var result = await CreateHandler().Handle(CreateQuery(_school), _cancellationToken);
@@ -162,9 +174,7 @@ public class GetActionHandlerTests
     {
         // Arrange
         var query = CreateQuery(_school);
-        CollectClientReturns(
-            GetActionResponseBuilder.AnActionResponse().WithGuidanceUrl(null).Build()
-        );
+        CollectClientReturns(ACollectAction().WithGuidanceUrl(null).Build());
 
         // Act
         var result = await CreateHandler().Handle(query, _cancellationToken);
@@ -329,9 +339,9 @@ public class GetActionHandlerTests
         };
     }
 
-    private static GetActionResponse AnActionWithGuidanceUrl()
+    private static CollectAction AnActionWithGuidanceUrl()
     {
-        return GetActionResponseBuilder.AnActionResponse().WithGuidanceUrl(_guidanceUrl).Build();
+        return ACollectAction().WithGuidanceUrl(_guidanceUrl).Build();
     }
 
     private static GuidanceContent CreateGuidance()
@@ -360,7 +370,7 @@ public class GetActionHandlerTests
         return new GetActionHandler(_collectClient, _guidanceClient, _academiesClient);
     }
 
-    private void CollectClientReturns(Result<GetActionResponse> response)
+    private void CollectClientReturns(Result<CollectAction> response)
     {
         _collectClient
             .GetAction(

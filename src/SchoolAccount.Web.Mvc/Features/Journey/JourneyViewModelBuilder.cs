@@ -21,8 +21,7 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
         bool isCensusClosed
     )
     {
-        var guidance = action.Guidance
-            ?? throw new InvalidOperationException("The action was returned without its guidance");
+        var guidance = action.Guidance;
 
         return new JourneyViewModel
         {

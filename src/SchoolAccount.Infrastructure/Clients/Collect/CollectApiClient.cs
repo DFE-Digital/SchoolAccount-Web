@@ -4,7 +4,6 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using SchoolAccount.Application.Abstractions.Clients.Collect;
-using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.Infrastructure.Clients.Collect.Actions.GetAction;
 using SchoolAccount.Infrastructure.Clients.Collect.Actions.GetActionStatuses;
 using SchoolAccount.SharedKernel;
@@ -58,7 +57,7 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
             .ToList();
     }
 
-    public async Task<Result<GetActionResponse>> GetAction(
+    public async Task<Result<CollectAction>> GetAction(
         string actionId,
         string id,
         string emailAddress,
@@ -79,7 +78,7 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
         {
             logger.LogWarning("Action {ActionId} was not found", actionId);
 
-            return Result.Failure<GetActionResponse>(
+            return Result.Failure<CollectAction>(
                 Error.NotFound("Collect.ActionNotFound", $"Action {actionId} was not found")
             );
         }
@@ -101,7 +100,7 @@ public sealed class CollectApiClient(HttpClient httpClient, ILogger<CollectApiCl
             throw new Exception("Response from Collect API was empty");
         }
 
-        return GetActionMapper.ToResponse(content);
+        return GetActionMapper.ToAction(content);
     }
 
     private async Task LogProblem(HttpResponseMessage response, string requestUri)

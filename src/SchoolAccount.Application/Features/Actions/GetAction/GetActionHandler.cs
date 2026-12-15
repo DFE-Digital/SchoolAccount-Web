@@ -31,7 +31,7 @@ public class GetActionHandler(
 
         if (actionResult.IsFailure)
         {
-            return actionResult;
+            return Result.Failure<GetActionResponse>(actionResult.Error);
         }
 
         var action = actionResult.Value;
@@ -77,10 +77,30 @@ public class GetActionHandler(
             return Result.Failure<GetActionResponse>(statusesResult.Error);
         }
 
-        return action with
+        return ToResponse(action, guidanceResult.Value, statusesResult.Value);
+    }
+
+    private static GetActionResponse ToResponse(
+        CollectAction action,
+        GuidanceContent guidance,
+        IReadOnlyList<GetActionStatusesResponse> statuses
+    )
+    {
+        return new GetActionResponse
         {
-            Guidance = guidanceResult.Value,
-            Statuses = statusesResult.Value,
+            ActionName = action.ActionName,
+            Timeline = action
+                .Timeline.Select(phase => new GetActionResponsePhase
+                {
+                    Key = phase.Key,
+                    DateFrom = phase.DateFrom,
+                })
+                .ToList(),
+            GuidanceUrl = action.GuidanceUrl,
+            CurrentState = action.CurrentState,
+            Interested = action.Interested,
+            Guidance = guidance,
+            Statuses = statuses,
         };
     }
 
