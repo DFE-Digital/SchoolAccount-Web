@@ -2,30 +2,21 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 using Microsoft.FeatureManagement;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.Web.Mvc.Authentication;
-using SchoolAccount.Web.Mvc.Features.Journey;
 using SchoolAccount.Web.Mvc.Infrastructure;
 
 namespace SchoolAccount.Web.Mvc.Features.Accounts;
 
 [AllowAnonymous]
-public class AccountController(
-    IUserContext userContext,
-    IFeatureManager featureManager,
-    IOptions<CensusSettings> censusSettings
-) : Controller
+public class AccountController(IUserContext userContext, IFeatureManager featureManager)
+    : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Login(Uri? returnUrl = null)
     {
-        var defaultRedirect = Url.Action(
-            "Journey",
-            "Journey",
-            new { actionId = censusSettings.Value.CurrentOpenCensus }
-        );
+        var defaultRedirect = Url.Action("DefaultJourney", "Journey");
 
         if (defaultRedirect is null)
         {

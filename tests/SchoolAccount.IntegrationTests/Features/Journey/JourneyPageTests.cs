@@ -66,21 +66,31 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     }
 
     [Fact]
-    public async Task The_journey_without_an_action_id_redirects_to_the_current_open_census()
+    public async Task The_journey_without_an_action_id_shows_the_current_open_census()
     {
         // Arrange
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
         var client = _factory.CreateAuthorisedClient(services =>
         {
             services.StubQueryHandler(_getActionHandler);
             services.UseCurrentOpenCensus("Configured_Action");
+            services.UseTestFeatureFlags(_featureFlags);
         });
 
         // Act
         var response = await client.GetAsync("/Journey", _cancellationToken);
 
         // Assert
-        response.StatusCode.ShouldBe(Redirect);
-        response.Headers.Location!.OriginalString.ShouldBe("/Journey/Configured_Action");
+        response.StatusCode.ShouldBe(OK);
+        await _getActionHandler
+            .Received(1)
+            .Handle(
+                Arg.Is<GetActionQuery>(query => query.ActionId == "Configured_Action"),
+                Arg.Any<CancellationToken>()
+            );
     }
 
     [Fact]
