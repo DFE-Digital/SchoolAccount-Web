@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using SchoolAccount.Application.Abstractions.Clients;
 using SchoolAccount.Application.Abstractions.Clients.Academies;
+using SchoolAccount.Application.Abstractions.Clients.Collect;
 using SchoolAccount.Application.Abstractions.Clients.Guidance;
 using SchoolAccount.Infrastructure.Clients.Academies;
 using SchoolAccount.Infrastructure.Clients.Azure;

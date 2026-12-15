@@ -1,7 +1,7 @@
-using SchoolAccount.Application.Features.Actions.GetActionStatuses;
+using SchoolAccount.Application.Abstractions.Clients.Collect;
 using SchoolAccount.SharedKernel;
 
-namespace SchoolAccount.TestCommon.Builders.Features.Actions.GetActionStatuses;
+namespace SchoolAccount.TestCommon.Builders.Abstractions.Clients.Collect;
 
 public class GetActionStatusesResponseBuilder
 {

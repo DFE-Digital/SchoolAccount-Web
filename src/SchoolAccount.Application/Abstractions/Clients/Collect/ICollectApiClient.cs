@@ -1,9 +1,8 @@
 using SchoolAccount.Application.Features.Actions.GetAction;
-using SchoolAccount.Application.Features.Actions.GetActionStatuses;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.SharedKernel.Authentication;
 
-namespace SchoolAccount.Application.Abstractions.Clients;
+namespace SchoolAccount.Application.Abstractions.Clients.Collect;
 
 public interface ICollectApiClient
 {
