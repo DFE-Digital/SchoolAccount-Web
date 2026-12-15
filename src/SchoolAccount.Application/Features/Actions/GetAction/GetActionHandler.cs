@@ -1,17 +1,15 @@
-using SchoolAccount.Application.Abstractions.Clients.Academies;
 using SchoolAccount.Application.Abstractions.Clients.Collect;
 using SchoolAccount.Application.Abstractions.Clients.Guidance;
 using SchoolAccount.Application.Abstractions.Messaging;
+using SchoolAccount.Application.Organisations;
 using SchoolAccount.SharedKernel;
-using SchoolAccount.SharedKernel.Authentication;
-using static SchoolAccount.Application.Features.Actions.GetAction.OrganisationMapper;
 
 namespace SchoolAccount.Application.Features.Actions.GetAction;
 
 public class GetActionHandler(
     ICollectApiClient collectApiClient,
     IGuidanceClient guidanceClient,
-    IAcademiesApiClient academiesApiClient
+    IOrganisationResolver organisationResolver
 ) : IQueryHandler<GetActionQuery, GetActionResponse>
 {
     public async Task<Result<GetActionResponse>> Handle(
@@ -19,7 +17,10 @@ public class GetActionHandler(
         CancellationToken cancellationToken
     )
     {
-        var organisations = await GetOrganisations(query.Organisation, cancellationToken);
+        var organisations = await organisationResolver.GetOrganisations(
+            query.Organisation,
+            cancellationToken
+        );
 
         var actionResult = await collectApiClient.GetAction(
             query.ActionId,
@@ -102,42 +103,5 @@ public class GetActionHandler(
             Guidance = guidance,
             Statuses = statuses,
         };
-    }
-
-    private async Task<IReadOnlyList<Organisation>> GetOrganisations(
-        Organisation organisation,
-        CancellationToken cancellationToken
-    )
-    {
-        if (organisation.IsEstablishment)
-        {
-            return [organisation];
-        }
-
-        var trustEstablishments = await GetEstablishmentsFromTrust(
-            organisation.Ukprn,
-            cancellationToken
-        );
-
-        return trustEstablishments.Any() ? trustEstablishments : [organisation];
-    }
-
-    private async Task<IReadOnlyList<Organisation>> GetEstablishmentsFromTrust(
-        string? ukprn,
-        CancellationToken cancellationToken
-    )
-    {
-        if (string.IsNullOrEmpty(ukprn))
-        {
-            return [];
-        }
-
-        var result = await academiesApiClient.GetTrustDetails(ukprn, cancellationToken);
-        if (!result.IsSuccess)
-        {
-            return [];
-        }
-
-        return result.Value.Establishments.Select(TrustEstablishmentToOrganisation).ToList();
     }
 }

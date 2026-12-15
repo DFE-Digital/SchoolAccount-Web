@@ -1,9 +1,9 @@
 using SchoolAccount.SharedKernel.Authentication;
 using Shouldly;
-using static SchoolAccount.Application.Features.Actions.GetAction.OrganisationMapper;
+using static SchoolAccount.Application.Organisations.OrganisationMapper;
 using static SchoolAccount.Application.UnitTests.Common.Builders.Abstractions.Clients.Academies.GetAcademyEstablishmentResponseBuilder;
 
-namespace SchoolAccount.Application.UnitTests.Features.Actions.GetAction;
+namespace SchoolAccount.Application.UnitTests.Organisations;
 
 public class OrganisationMapperTests
 {
