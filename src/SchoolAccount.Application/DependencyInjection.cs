@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using SchoolAccount.Application.Abstractions.Behaviours;
 using SchoolAccount.Application.Abstractions.Messaging;
+using SchoolAccount.Application.Organisations;
 
 namespace SchoolAccount.Application;
 
@@ -32,6 +33,8 @@ public static class DependencyInjection
         );
 
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
+
+        services.AddScoped<IOrganisationResolver, OrganisationResolver>();
 
         services.TryDecorate(
             typeof(ICommandHandler<>),
