@@ -19,6 +19,25 @@ public record Organisation
 
     public bool IsEstablishment =>
         Category.Id.Equals(EstablishmentCategoryId, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The 3 digit LA code and 4 digit establishment number, or null when the organisation is
+    /// not an establishment or is missing either part.
+    /// </summary>
+    public string? Laestab
+    {
+        get
+        {
+            var laCode = LocalAuthority?.Code;
+
+            return
+                IsEstablishment
+                && !string.IsNullOrWhiteSpace(laCode)
+                && !string.IsNullOrWhiteSpace(EstablishmentNumber)
+                ? $"{laCode.PadLeft(3, '0')}{EstablishmentNumber.PadLeft(4, '0')}"
+                : null;
+        }
+    }
 }
 
 public record Category
