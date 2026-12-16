@@ -1193,6 +1193,43 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     }
 
     [Fact]
+    public async Task A_single_school_with_no_status_from_Collect_sees_that_statuses_are_unavailable()
+    {
+        // Arrange
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
+                            .WithUnderstandStatus(
+                                AUnderstandStatus()
+                                    .WithName("Test Status")
+                                    .WithDescription("Test status description.")
+                            )
+                    )
+                    .AsSuccess()
+            );
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage
+            .GetElementContentByText(
+                "p",
+                "Statuses are currently unavailable. When we can display status information, you can see what they mean below."
+            )
+            .ShouldNotBeNull();
+    }
+
+    [Fact]
     public async Task A_single_school_the_action_does_not_apply_to_shows_status_unavailable_without_errors_and_queries()
     {
         // Arrange
