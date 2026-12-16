@@ -48,16 +48,21 @@ public sealed class JourneyViewModel
 
     public bool IsCensusClosed { get; init; }
 
+    public string CurrentStatusDescription =>
+        !MatView && DisplayUnderstandStatuses
+            ? UnderstandStatuses
+                .FirstOrDefault(s =>
+                    string.Equals(s.Name?.Trim(), Status, StringComparison.OrdinalIgnoreCase)
+                )
+                ?.Description
+                ?? string.Empty
+            : string.Empty;
+
     public bool TryGetSteps(out StepByStepViewModelCollection steps)
     {
         steps = Steps!;
         return Steps?.HasItems() == true;
     }
-
-    public string CurrentStatusDescription =>
-        !MatView && DisplayUnderstandStatuses
-            ? UnderstandStatuses.FirstOrDefault(s => s.Name == Status)?.Description ?? string.Empty
-            : string.Empty;
 }
 
 public sealed class ImportantDate
