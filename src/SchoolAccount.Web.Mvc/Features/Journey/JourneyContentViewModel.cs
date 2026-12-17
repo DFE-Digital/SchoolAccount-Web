@@ -35,7 +35,7 @@ public sealed class JourneyContentViewModel
         return Steps?.HasItems() == true;
     }
 
-    public string? DescribeStatus(string status)
+    public string? FindStatusDescription(string status)
     {
         return UnderstandStatuses
             .FirstOrDefault(understandStatus => understandStatus.NameMatches(status))

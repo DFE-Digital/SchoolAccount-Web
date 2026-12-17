@@ -10,5 +10,5 @@ public sealed class SingleSchoolJourneyViewModel
 
     public required CallToAction CallToAction { get; init; }
 
-    public string? CurrentStatusDescription => Content.DescribeStatus(SchoolStatus.Status);
+    public string? CurrentStatusDescription => Content.FindStatusDescription(SchoolStatus.Status);
 }
