@@ -6,6 +6,7 @@ using Microsoft.FeatureManagement;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.Web.Mvc.Authentication;
 using SchoolAccount.Web.Mvc.Infrastructure;
+using SchoolAccount.Web.Mvc.Infrastructure.Extensions;
 
 namespace SchoolAccount.Web.Mvc.Features.Accounts;
 
@@ -16,15 +17,7 @@ public class AccountController(IUserContext userContext, IFeatureManager feature
     [HttpGet]
     public async Task<IActionResult> Login(Uri? returnUrl = null)
     {
-        var defaultRedirect = Url.Action("DefaultJourney", "Journey");
-
-        if (defaultRedirect is null)
-        {
-            var message = "A return url cannot be automatically determined";
-            throw new ArgumentException(message, nameof(returnUrl));
-        }
-
-        returnUrl ??= new Uri(defaultRedirect, UriKind.Relative);
+        returnUrl ??= new Uri(Url.HomePage(), UriKind.Relative);
 
         if (!Url.IsLocalUrl(returnUrl.ToString()))
         {
