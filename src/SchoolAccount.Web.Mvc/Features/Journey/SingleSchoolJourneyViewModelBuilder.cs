@@ -20,6 +20,7 @@ public class SingleSchoolJourneyViewModelBuilder(TimeProvider timeProvider)
         var organisationStatuses = action
             .Statuses.Where(status => status.Id == organisation.Id)
             .ToList();
+
         var schoolStatus = _schoolStatusBuilder
             .Build(organisationStatuses, isCensusClosed)
             .FirstOrDefault()
