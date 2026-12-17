@@ -6,14 +6,7 @@
     ViewData["AnalyticsOrganisation"] = Model.Content.Analytics;
 }
 
-@if (Model.Content.IsCensusClosed)
-{
-    <div class="govuk-grid-row">
-        <div class="govuk-grid-column-two-thirds">
-            <partial name="ClosureBanner.cshtml" model="@Model.Content"/>
-        </div>
-    </div>
-}
+<partial name="ClosureBanner.cshtml" model="@Model.Content"/>
 
 <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
