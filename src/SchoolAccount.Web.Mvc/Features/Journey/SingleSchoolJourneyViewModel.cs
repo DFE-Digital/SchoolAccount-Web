@@ -10,8 +10,5 @@ public sealed class SingleSchoolJourneyViewModel
 
     public required CallToAction CallToAction { get; init; }
 
-    public string? CurrentStatusDescription =>
-        Content
-            .UnderstandStatuses.FirstOrDefault(s => s.NameMatches(SchoolStatus.Status))
-            ?.Description;
+    public string? CurrentStatusDescription => Content.DescribeStatus(SchoolStatus.Status);
 }

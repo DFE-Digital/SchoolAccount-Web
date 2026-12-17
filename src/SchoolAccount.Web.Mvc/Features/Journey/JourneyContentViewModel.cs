@@ -34,6 +34,13 @@ public sealed class JourneyContentViewModel
         steps = Steps!;
         return Steps?.HasItems() == true;
     }
+
+    public string? DescribeStatus(string status)
+    {
+        return UnderstandStatuses
+            .FirstOrDefault(understandStatus => understandStatus.NameMatches(status))
+            ?.Description;
+    }
 }
 
 public sealed class ImportantDate
