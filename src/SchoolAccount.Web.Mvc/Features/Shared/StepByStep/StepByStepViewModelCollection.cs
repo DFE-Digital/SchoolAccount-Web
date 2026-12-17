@@ -1,6 +1,6 @@
 using SchoolAccount.Application.Abstractions.Clients.Guidance;
 using SchoolAccount.Application.Extensions;
-using SchoolAccount.Web.Mvc.Helpers;
+using SchoolAccount.Web.Mvc.Features.Shared.Formatting;
 
 namespace SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
 

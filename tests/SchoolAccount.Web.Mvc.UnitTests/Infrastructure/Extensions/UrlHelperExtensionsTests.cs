@@ -4,10 +4,10 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
 using SchoolAccount.TestCommon.Constants;
-using SchoolAccount.Web.Mvc.Helpers;
+using SchoolAccount.Web.Mvc.Infrastructure.Extensions;
 using Shouldly;
 
-namespace SchoolAccount.Web.Mvc.UnitTests.Helpers;
+namespace SchoolAccount.Web.Mvc.UnitTests.Infrastructure.Extensions;
 
 public class UrlHelperExtensionsTests
 {

@@ -2,7 +2,7 @@ using SchoolAccount.SharedKernel.Authentication;
 using SchoolAccount.Web.Mvc.Features.Shared.Analytics;
 using SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
-using static SchoolAccount.Web.Mvc.Helpers.StatusFormatter;
+using static SchoolAccount.Web.Mvc.Features.Shared.Formatting.StatusFormatter;
 
 namespace SchoolAccount.Web.Mvc.Features.Journey;
 
