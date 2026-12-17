@@ -3,6 +3,7 @@ using SchoolAccount.Web.Mvc.Features.Shared.Analytics;
 using SchoolAccount.Web.Mvc.Features.Shared.SchoolsStatusDetails;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
 using static SchoolAccount.Web.Mvc.Features.Shared.SchoolsStatusDetails.SchoolsStatusDetailsViewModel;
+using static SchoolAccount.Web.Mvc.Helpers.StatusFormatter;
 
 namespace SchoolAccount.Web.Mvc.Features.Journey;
 
@@ -45,16 +46,6 @@ public sealed class JourneyViewModel
 
     public bool IsCensusClosed { get; init; }
 
-    public string CurrentStatusDescription =>
-        !MatView && DisplayUnderstandStatuses
-            ? UnderstandStatuses
-                .FirstOrDefault(s =>
-                    string.Equals(s.Name?.Trim(), Status, StringComparison.OrdinalIgnoreCase)
-                )
-                ?.Description
-                ?? string.Empty
-            : string.Empty;
-
     public bool TryGetSteps(out StepByStepViewModelCollection steps)
     {
         steps = Steps!;
@@ -63,6 +54,8 @@ public sealed class JourneyViewModel
 
     public SchoolStatusDetails? SingleSchoolStatusDetails =>
         SchoolsStatusDetails.SchoolStatuses is { Count: 1 } statusDetails ? statusDetails[0] : null;
+
+    public string SingleSchoolStatus => SingleSchoolStatusDetails?.Status ?? StatusUnavailableLabel;
 
     public string CurrentStatusDescription
     {

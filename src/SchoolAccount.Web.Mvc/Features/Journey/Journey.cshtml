@@ -24,12 +24,26 @@
         {
             <h2 class="govuk-heading-m">Current status</h2>
 
-            <p class="govuk-body">
-                <strong class="govuk-tag govuk-tag--grey status-tag govuk-tag--wide">@Model.SingleSchoolStatusDetails?.Status</strong>
+            <p class="govuk-tag__row">
+                <strong class="govuk-tag govuk-tag--grey status-tag govuk-tag--wide">
+                    @Model.SingleSchoolStatus
+                </strong>
+                
                 @if (!Model.SchoolStatusIsUnavailableOrNoData)
                 {
-                    <strong class="govuk-tag govuk-tag--grey status-tag govuk-tag--wide">Errors: @Model.SingleSchoolStatusDetails?.Errors</strong>
-                    <strong class="govuk-tag govuk-tag--grey status-tag govuk-tag--wide">Queries: @Model.SingleSchoolStatusDetails?.Queries</strong>
+                    @if (Model.SingleSchoolStatusDetails?.Errors is not null)
+                    {
+                        <strong class="govuk-tag govuk-tag--grey status-tag govuk-tag--wide">
+                            Errors: @Model.SingleSchoolStatusDetails.Errors
+                        </strong>
+                    }
+
+                    @if (Model.SingleSchoolStatusDetails?.Queries is not null)
+                    {
+                        <strong class="govuk-tag govuk-tag--grey status-tag govuk-tag--wide">
+                            Queries: @Model.SingleSchoolStatusDetails.Queries
+                        </strong>
+                    }
                 }
             </p>
 
