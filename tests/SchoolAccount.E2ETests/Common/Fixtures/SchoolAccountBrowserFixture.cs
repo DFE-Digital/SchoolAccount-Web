@@ -20,7 +20,7 @@ public class SchoolAccountBrowserFixture : AuthenticatedBrowserFixture
             );
         }
 
-        var journeyUrl = $"{Settings.SiteUrl}{UrlConstants.JourneyUrl}";
+        var journeyUrl = $"{Settings.SiteUrl}{UrlConstants.DefaultJourneyUrl}";
 
         // The site's own home page just links out to the login URL, which redirects straight
         // into the DfE Sign-in form - go there directly rather than clicking through.

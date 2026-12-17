@@ -12,6 +12,7 @@ public static class UrlConstants
     public const string FeedbackSubmissionUrl = "/Feedback/Submit";
     public const string JourneyActionId = "SchoolCensus2026_Autumn";
     public const string JourneyUrl = $"/Journey/{JourneyActionId}";
+    public const string DefaultJourneyUrl = "/Journey";
     public const string JourneyInitialCensusUrl = "/Journey?census=1";
     public const string JourneyReturnUrl = "/?ReturnUrl=%2FJourney%2FSchoolCensus2026_Autumn";
     public const string LoggedOutUrl = "/Account/LoggedOut";
