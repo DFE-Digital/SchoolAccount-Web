@@ -72,7 +72,9 @@ public static class ServiceCollectionExtensions
                         metrics.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation()
                     );
 
-                // Stops Serilog exporting every log twice over http/protobuf.
+                // Stops the log exporter logging its own requests, which it would then export,
+                // making another request to log. The HttpClient log level override in appsettings
+                // also hides these, but this holds even if that level is lowered.
                 services.AddHttpClient("OtlpLogExporter").RemoveAllLoggers();
                 break;
 
