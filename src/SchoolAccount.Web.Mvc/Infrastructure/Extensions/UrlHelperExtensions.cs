@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace SchoolAccount.Web.Mvc.Helpers;
+namespace SchoolAccount.Web.Mvc.Infrastructure.Extensions;
 
 public static class UrlHelperExtensions
 {
