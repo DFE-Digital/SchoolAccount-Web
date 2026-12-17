@@ -23,6 +23,11 @@ public sealed class JourneyContentViewModel
 
     public bool IsCensusClosed { get; init; }
 
+    /// <summary>
+    /// The user's guidance style in the guidance A/B test, from <see cref="GuidanceStyles"/>.
+    /// </summary>
+    public required string GuidanceStyle { get; init; }
+
     public bool DisplayImportantDates => ImportantDates.Any();
 
     public bool DisplayOverview => !string.IsNullOrWhiteSpace(Overview);

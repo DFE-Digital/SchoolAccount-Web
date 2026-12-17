@@ -13,12 +13,18 @@ public class MultipleSchoolsJourneyViewModelBuilder(TimeProvider timeProvider)
     public MultipleSchoolsJourneyViewModel Build(
         GetActionResponse action,
         Organisation organisation,
-        bool isCensusClosed
+        bool isCensusClosed,
+        string guidanceStyle
     )
     {
         return new MultipleSchoolsJourneyViewModel
         {
-            Content = _contentBuilder.Build(action.Guidance, organisation, isCensusClosed),
+            Content = _contentBuilder.Build(
+                action.Guidance,
+                organisation,
+                isCensusClosed,
+                guidanceStyle
+            ),
             StatusTable = new MultipleSchoolsStatusTableViewModel
             {
                 OrganisationName = organisation.Name,

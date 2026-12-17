@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
+using SchoolAccount.Application.Abstractions.Clients.RegisteredUsers;
 using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.IntegrationTests.Common;
 using SchoolAccount.IntegrationTests.Common.Extensions;
@@ -9,6 +10,7 @@ using SchoolAccount.IntegrationTests.Common.Stubs;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.TestCommon.Builders.Abstractions.Clients.Collect;
 using SchoolAccount.TestCommon.Constants;
+using SchoolAccount.Web.Mvc.Features.Journey;
 using SchoolAccount.Web.Mvc.Infrastructure;
 using Shouldly;
 using static System.Net.HttpStatusCode;
@@ -29,6 +31,8 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     private readonly SchoolAccountWebApplicationFactory<Program> _factory;
     private readonly TestFeatureFlags _featureFlags = new();
     private readonly ActionHandler _getActionHandler = Stub.ActionHandler();
+    private readonly IRegisteredUsersClient _registeredUsersClient =
+        Substitute.For<IRegisteredUsersClient>();
     private readonly Uri _testUri = new("https://www.gov.uk/");
     private readonly FakeTimeProvider _timeProvider = new();
 
@@ -40,7 +44,9 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             services.StubQueryHandler(_getActionHandler);
             services.AddSingleton<TimeProvider>(_timeProvider);
             services.UseTestFeatureFlags(_featureFlags);
+            services.AddScoped(_ => _registeredUsersClient);
         });
+        UserIsNotRegistered();
     }
 
     [Fact]
@@ -422,6 +428,75 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
         );
 
         callToActionButton.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(GuidanceStyles.StepByStep)]
+    [InlineData(GuidanceStyles.Links)]
+    public async Task The_page_is_marked_with_the_users_guidance_style(string guidanceVariant)
+    {
+        // Arrange
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        UserHasGuidanceVariant(guidanceVariant);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage.GetGuidanceStyle().ShouldBe(guidanceVariant);
+    }
+
+    [Fact]
+    public async Task A_trust_users_page_is_marked_with_their_guidance_style()
+    {
+        // Arrange
+        _client.WithOrganisation(OrganisationConstants.TrustJson);
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        UserHasGuidanceVariant(GuidanceStyles.Links);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage.GetGuidanceStyle().ShouldBe(GuidanceStyles.Links);
+    }
+
+    [Fact]
+    public async Task A_user_who_is_not_registered_gets_step_by_step_guidance()
+    {
+        // Arrange
+        UserIsNotRegistered();
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage.GetGuidanceStyle().ShouldBe(GuidanceStyles.StepByStep);
     }
 
     [Fact]
@@ -1302,5 +1377,38 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
         return AnActionStatusesResponse()
             .WithId(OrganisationConstants.FakeSchoolId)
             .WithAction(JourneyActionId, status);
+    }
+
+    private void UserHasGuidanceVariant(string guidanceVariant)
+    {
+        _registeredUsersClient
+            .GetRegisteredUser(
+                Arg.Any<SharedKernel.Authentication.Organisation>(),
+                Arg.Any<string>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(
+                new RegisteredUser
+                {
+                    EmailAddress = "user@example.com",
+                    OrganisationKey = "9992001",
+                    GuidanceVariant = guidanceVariant,
+                }
+            );
+    }
+
+    private void UserIsNotRegistered()
+    {
+        _registeredUsersClient
+            .GetRegisteredUser(
+                Arg.Any<SharedKernel.Authentication.Organisation>(),
+                Arg.Any<string>(),
+                Arg.Any<CancellationToken>()
+            )
+            .Returns(
+                Result.Failure<RegisteredUser>(
+                    SharedKernel.Error.NotFound("RegisteredUsers.NotFound", "Not registered")
+                )
+            );
     }
 }
