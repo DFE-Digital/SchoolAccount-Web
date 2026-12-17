@@ -38,9 +38,11 @@ public abstract partial class AngleSharpPage
 
     public IElement? GetElementContainingText(string querySelector, string text)
     {
+        var expected = Normalise(text);
+
         return Document
             .QuerySelectorAll(querySelector)
-            .FirstOrDefault(element => element.TextContent.Contains(text));
+            .FirstOrDefault(element => Normalise(element.TextContent).Contains(expected));
     }
 
     public IElement? GetElementByHref(string querySelector, string href)

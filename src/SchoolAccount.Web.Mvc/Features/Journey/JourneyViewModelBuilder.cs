@@ -15,7 +15,6 @@ public class JourneyViewModelBuilder(TimeProvider timeProvider)
     private const int _oneDayLag = 1;
 
     public JourneyViewModel Build(
-        string? user,
         GetActionResponse action,
         Organisation organisation,
         bool isCensusClosed

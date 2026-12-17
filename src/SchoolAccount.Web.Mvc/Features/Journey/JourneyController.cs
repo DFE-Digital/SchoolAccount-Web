@@ -64,7 +64,6 @@ public class JourneyController(
 
         var builder = new JourneyViewModelBuilder(timeProvider);
         var journeyViewModel = builder.Build(
-            userContext.Name,
             actionResult.Value,
             userContext.Organisation!,
             isCensusClosed

@@ -9,7 +9,6 @@ using SchoolAccount.IntegrationTests.Common.Stubs;
 using SchoolAccount.SharedKernel;
 using SchoolAccount.TestCommon.Builders.Abstractions.Clients.Collect;
 using SchoolAccount.TestCommon.Constants;
-using SchoolAccount.Web.Mvc.Features.Journey;
 using SchoolAccount.Web.Mvc.Infrastructure;
 using Shouldly;
 using static System.Net.HttpStatusCode;
@@ -26,12 +25,12 @@ namespace SchoolAccount.IntegrationTests.Features.Journey;
 public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory<Program>>
 {
     private readonly CancellationToken _cancellationToken = TestContext.Current.CancellationToken;
-    private readonly SchoolAccountWebApplicationFactory<Program> _factory;
     private readonly HttpClient _client;
-    private readonly FakeTimeProvider _timeProvider = new();
-    private readonly ActionHandler _getActionHandler = Stub.ActionHandler();
+    private readonly SchoolAccountWebApplicationFactory<Program> _factory;
     private readonly TestFeatureFlags _featureFlags = new();
+    private readonly ActionHandler _getActionHandler = Stub.ActionHandler();
     private readonly Uri _testUri = new("https://www.gov.uk/");
+    private readonly FakeTimeProvider _timeProvider = new();
 
     public JourneyPageTests(SchoolAccountWebApplicationFactory<Program> factory)
     {
