@@ -1,26 +1,17 @@
-using SchoolAccount.SharedKernel.Authentication;
 using SchoolAccount.Web.Mvc.Features.Shared.Analytics;
-using SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
-using static SchoolAccount.Web.Mvc.Features.Shared.Formatting.StatusFormatter;
 
 namespace SchoolAccount.Web.Mvc.Features.Journey;
 
-public sealed class JourneyViewModel
+public sealed class JourneyContentViewModel
 {
-    public Organisation Organisation { get; init; }
-
-    public OrganisationAnalyticsViewModel Analytics => new(Organisation);
+    public OrganisationAnalyticsViewModel Analytics { get; init; }
 
     public string Title { get; init; }
 
     public string Caption { get; init; }
 
     public string? Overview { get; init; }
-
-    public string Status { get; init; }
-
-    public MultipleSchoolsStatusTableViewModel? MatSchoolsStatuses { get; init; }
 
     public IReadOnlyList<ImportantDate> ImportantDates { get; init; } = [];
 
@@ -30,33 +21,13 @@ public sealed class JourneyViewModel
 
     public SupportService SupportService { get; init; }
 
-    public CallToAction CallToAction { get; init; }
-
-    public bool MatView => !Organisation.IsEstablishment;
+    public bool IsCensusClosed { get; init; }
 
     public bool DisplayImportantDates => ImportantDates.Any();
 
     public bool DisplayOverview => !string.IsNullOrWhiteSpace(Overview);
 
     public bool DisplayUnderstandStatuses => UnderstandStatuses.Any();
-
-    public bool AreAllSchoolStatusesUnavailable =>
-        MatSchoolsStatuses?.AllStatusesUnavailable == true;
-
-    public bool StatusesUnavailable =>
-        MatView ? AreAllSchoolStatusesUnavailable : Status is StatusUnavailableLabel;
-
-    public bool IsCensusClosed { get; init; }
-
-    public string CurrentStatusDescription =>
-        !MatView && DisplayUnderstandStatuses
-            ? UnderstandStatuses
-                .FirstOrDefault(s =>
-                    string.Equals(s.Name?.Trim(), Status, StringComparison.OrdinalIgnoreCase)
-                )
-                ?.Description
-                ?? string.Empty
-            : string.Empty;
 
     public bool TryGetSteps(out StepByStepViewModelCollection steps)
     {
@@ -77,6 +48,11 @@ public sealed class UnderstandStatus
     public string Name { get; init; }
 
     public string Description { get; init; }
+
+    public bool NameMatches(string? status)
+    {
+        return string.Equals(Name.Trim(), status, StringComparison.OrdinalIgnoreCase);
+    }
 }
 
 public sealed class SupportService

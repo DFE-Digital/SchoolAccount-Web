@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 
 namespace SchoolAccount.E2ETests.Common.Pages.Components;
 
-/// <summary>The "Important dates" summary list in the Journey page sidebar (Census day, Return due). From <c>Journey.cshtml</c>.</summary>
+/// <summary>The "Important dates" summary list in the Journey page sidebar (Census day, Return due). From <c>JourneyImportantDates.cshtml</c>.</summary>
 public class ImportantDatesComponent(IPage page)
     : BaseComponent(page.Locator(".govuk-grid-column-one-third .govuk-summary-list"))
 {

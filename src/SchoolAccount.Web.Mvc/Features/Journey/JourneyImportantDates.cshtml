@@ -1,0 +1,15 @@
+@model SchoolAccount.Web.Mvc.Features.Journey.JourneyContentViewModel
+
+@if (Model.DisplayImportantDates)
+{
+    <h2 class="govuk-heading-m">Important dates</h2>
+    <govuk-summary-list class="govuk-!-margin-bottom-9">
+        @foreach (var date in Model.ImportantDates)
+        {
+            <row>
+                <key>@date.Label</key>
+                <value>@date.FormattedDate</value>
+            </row>
+        }
+    </govuk-summary-list>
+}

@@ -1,0 +1,93 @@
+﻿@model SchoolAccount.Web.Mvc.Features.Journey.SingleSchoolJourneyViewModel
+@{
+    ViewData["Title"] = "Journey";
+    ViewData["EnableApplicationInsights"] = true;
+    ViewData["AnalyticsPage"] = "journey";
+    ViewData["AnalyticsOrganisation"] = Model.Content.Analytics;
+}
+
+@if (Model.Content.IsCensusClosed)
+{
+    <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+            <partial name="ClosureBanner.cshtml" model="@Model.Content"/>
+        </div>
+    </div>
+}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <span class="govuk-caption-xl census-title">@Model.Content.Caption</span>
+        <h1 class="govuk-heading-l">@Model.Content.Title</h1>
+
+        <h2 class="govuk-heading-m">Current status</h2>
+
+        <strong class="govuk-tag govuk-tag--grey status-tag govuk-!-margin-bottom-6 govuk-tag--wide">
+            @Model.SchoolStatus.Status
+        </strong>
+
+        @if (Model.Content.DisplayUnderstandStatuses)
+        {
+            @if (!string.IsNullOrEmpty(Model.CurrentStatusDescription))
+            {
+                <p class="govuk-body">@Model.CurrentStatusDescription</p>
+            }
+
+            @if (Model.SchoolStatus.IsUnavailable)
+            {
+                <p class="govuk-body">
+                    Statuses are currently unavailable. When we can display status information, you can see what
+                    they mean below.
+                </p>
+            }
+
+            <p class="govuk-body">
+                Statuses are updated overnight. You will be emailed when the status changes.
+            </p>
+
+            <govuk-details>
+                <govuk-details-summary analytics-id="status.details.understand-statuses">
+                    What each status means
+                </govuk-details-summary>
+                <govuk-details-text>
+                    <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+                        @foreach (var status in Model.Content.UnderstandStatuses)
+                        {
+                            <li><strong>@status.Name</strong>: @status.Description</li>
+                        }
+                    </ul>
+                </govuk-details-text>
+            </govuk-details>
+        }
+
+        @if (Model.Content.DisplayOverview)
+        {
+            <h2 class="govuk-heading-m">Overview</h2>
+            <p class="govuk-body">@Model.Content.Overview</p>
+        }
+
+        @if (Model.Content.TryGetSteps(out var steps))
+        {
+            <h2 class="govuk-heading-m">Step by step</h2>
+            <partial name="~/Features/Shared/StepByStep/StepByStep.cshtml" model="@steps"/>
+        }
+
+        @if (!Model.Content.IsCensusClosed)
+        {
+            <govuk-button-link
+                href="@Model.CallToAction.Url"
+                rel="noreferrer noopener"
+                target="_blank"
+                analytics-id="main.button.go-to-collect">
+                @Model.CallToAction.Label
+                <span class="govuk-visually-hidden"> opens in new tab</span>
+            </govuk-button-link>
+        }
+    </div>
+
+    <div class="govuk-grid-column-one-third">
+        <partial name="JourneyImportantDates.cshtml" model="@Model.Content"/>
+
+        <partial name="JourneySupportService.cshtml" model="@Model.Content"/>
+    </div>
+</div>
