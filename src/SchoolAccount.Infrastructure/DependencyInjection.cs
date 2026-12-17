@@ -13,6 +13,7 @@ using SchoolAccount.Application.Abstractions.Clients.Academies;
 using SchoolAccount.Application.Abstractions.Clients.Collect;
 using SchoolAccount.Application.Abstractions.Clients.Feedback;
 using SchoolAccount.Application.Abstractions.Clients.Guidance;
+using SchoolAccount.Application.Abstractions.Clients.RegisteredUsers;
 using SchoolAccount.Infrastructure.Clients.Academies;
 using SchoolAccount.Infrastructure.Clients.Azure;
 using SchoolAccount.Infrastructure.Clients.Collect;
@@ -104,6 +105,7 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services.AddAzureClients(clientBuilder =>
+        {
             clientBuilder.AddClient<TableClient, TableClientOptions>(
                 (options, provider) =>
                 {
@@ -115,9 +117,25 @@ public static class DependencyInjection
                         options
                     );
                 }
-            )
-        );
+            );
+
+            clientBuilder
+                .AddClient<TableClient, TableClientOptions>(
+                    (options, provider) =>
+                    {
+                        var config = provider.GetRequiredService<IOptions<AzureConfig>>().Value;
+
+                        return new TableClient(
+                            config.TableStorageConnectionString,
+                            RegisteredUsersTableClient.TableName,
+                            options
+                        );
+                    }
+                )
+                .WithName(RegisteredUsersTableClient.TableName);
+        });
 
         services.AddScoped<IFeedbackClient, AzureTableClient>();
+        services.AddScoped<IRegisteredUsersClient, RegisteredUsersTableClient>();
     }
 }
