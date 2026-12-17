@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace SchoolAccount.Web.Mvc.Helpers;
+namespace SchoolAccount.Web.Mvc.Features.Shared.Formatting;
 
 public class DateFormatter(TimeProvider timeProvider)
 {

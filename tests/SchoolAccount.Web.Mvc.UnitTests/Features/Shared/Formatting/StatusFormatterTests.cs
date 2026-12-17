@@ -1,8 +1,8 @@
-using SchoolAccount.Web.Mvc.Helpers;
+using SchoolAccount.Web.Mvc.Features.Shared.Formatting;
 using Shouldly;
-using static SchoolAccount.Web.Mvc.Helpers.StatusFormatter;
+using static SchoolAccount.Web.Mvc.Features.Shared.Formatting.StatusFormatter;
 
-namespace SchoolAccount.Web.Mvc.UnitTests.Helpers;
+namespace SchoolAccount.Web.Mvc.UnitTests.Features.Shared.Formatting;
 
 public class StatusFormatterTests
 {

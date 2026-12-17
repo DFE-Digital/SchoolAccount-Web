@@ -18,7 +18,7 @@ using static SchoolAccount.TestCommon.Builders.Abstractions.Clients.Guidance.Gui
 using static SchoolAccount.TestCommon.Builders.Abstractions.Clients.Guidance.GuidanceUnderstandStatusBuilder;
 using static SchoolAccount.TestCommon.Builders.Features.Actions.GetAction.GetActionResponseBuilder;
 using static SchoolAccount.TestCommon.Constants.UrlConstants;
-using static SchoolAccount.Web.Mvc.Helpers.StatusFormatter;
+using static SchoolAccount.Web.Mvc.Features.Shared.Formatting.StatusFormatter;
 
 namespace SchoolAccount.IntegrationTests.Features.Journey;
 

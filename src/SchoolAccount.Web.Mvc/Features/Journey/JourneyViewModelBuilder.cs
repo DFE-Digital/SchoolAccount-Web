@@ -1,9 +1,9 @@
 using SchoolAccount.Application.Abstractions.Clients.Collect;
 using SchoolAccount.Application.Features.Actions.GetAction;
 using SchoolAccount.SharedKernel.Authentication;
+using SchoolAccount.Web.Mvc.Features.Shared.Formatting;
 using SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
-using SchoolAccount.Web.Mvc.Helpers;
 using static SchoolAccount.Web.Mvc.Features.Shared.MultipleSchoolsStatusTable.MultipleSchoolsStatusTableViewModel;
 
 namespace SchoolAccount.Web.Mvc.Features.Journey;
