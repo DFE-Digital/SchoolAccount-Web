@@ -2,10 +2,10 @@
   &.govuk-tag--wide {
     max-width: fit-content;
   }
+}
 
-  &__row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
+.status-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }

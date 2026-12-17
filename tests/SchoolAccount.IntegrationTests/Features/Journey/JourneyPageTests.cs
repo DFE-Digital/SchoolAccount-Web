@@ -145,7 +145,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
                             .WithOverview("This is a test overview")
                             .WithSupportServiceTitle("Test Support Service")
                     )
-                    .WithSchoolStatus(TheSignedInSchoolsStatus(CollectUnavailableStatus))
+                    .WithSchoolStatus(TheSignedInSchoolsStatus("Test Status"))
                     .AsSuccess()
             );
 
@@ -163,7 +163,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             page => page.GetFirstHeading().ShouldBe("Test Journey Title"),
             page => page.GetFirstBodyParagraph().ShouldBe("This is a test overview"),
             page => page.GetFirstCaption().ShouldBe("This is a test caption"),
-            page => page.GetFirstTag().ShouldBe(StatusUnavailableLabel),
+            page => page.GetFirstTag().ShouldBe("Test Status"),
             page =>
                 page.GetElementContentByText(".govuk-heading-m", "Test Support Service")
                     .ShouldBe("Test Support Service")
@@ -1127,10 +1127,11 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
     }
 
     [Theory]
-    [InlineData(CollectNoDataStatus)]
-    [InlineData(StatusUnavailableLabel)]
+    [InlineData(CollectNoDataStatus, CollectNoDataStatus)]
+    [InlineData(CollectUnavailableStatus, StatusUnavailableLabel)]
     public async Task The_errors_and_queries_tags_are_not_visible_when_the_status_is_no_data_or_unavailable(
-        string status
+        string status,
+        string displayedStatus
     )
     {
         // Arrange
@@ -1163,7 +1164,7 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
         // Assert
         response.StatusCode.ShouldBe(OK);
         journeyPage.ShouldSatisfyAllConditions(
-            page => page.GetElementContainingText(".govuk-tag", status).ShouldNotBeNull(),
+            page => page.GetFirstTag().ShouldBe(displayedStatus),
             page => page.GetElementContainingText(".govuk-tag", "Errors").ShouldBeNull(),
             page => page.GetElementContainingText(".govuk-tag", "Queries").ShouldBeNull()
         );
@@ -1291,8 +1292,8 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
         response.StatusCode.ShouldBe(OK);
         journeyPage.ShouldSatisfyAllConditions(
             page => page.GetFirstTag().ShouldBe("Authorised"),
-            page => page.GetElementContentByText(".govuk-tag", "Errors").ShouldNotBe("Errors:"),
-            page => page.GetElementContentByText(".govuk-tag", "Queries").ShouldNotBe("Queries:")
+            page => page.GetElementContainingText(".govuk-tag", "Errors").ShouldBeNull(),
+            page => page.GetElementContainingText(".govuk-tag", "Queries").ShouldBeNull()
         );
     }
 
