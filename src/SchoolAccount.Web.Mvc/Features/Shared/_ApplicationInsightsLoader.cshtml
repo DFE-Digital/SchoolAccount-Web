@@ -18,6 +18,8 @@
 
     var organisation = ViewData["AnalyticsOrganisation"] as OrganisationAnalyticsViewModel;
 
+    var guidanceStyle = ViewData["AnalyticsGuidanceStyle"]?.ToString();
+
     var analyticsEnabled = analytics.IsConfigured && !string.IsNullOrWhiteSpace(analyticsPage);
 }
 
@@ -65,6 +67,8 @@
                     PropertyNamingPolicy = JsonNamingPolicy.CamelCase
                 }));
 
+            const guidanceStyle = @Html.Raw(JsonSerializer.Serialize(guidanceStyle));
+
             appInsights.addTelemetryInitializer(envelope => {
                 if (!envelope.baseData) {
                     envelope.baseData = {};
@@ -88,6 +92,10 @@
 
                 if (organisation?.category) {
                     properties.organisationCategory = organisation.category;
+                }
+
+                if (guidanceStyle) {
+                    properties.guidanceStyle = guidanceStyle;
                 }
             });
 

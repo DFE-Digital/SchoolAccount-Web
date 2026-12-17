@@ -11,6 +11,7 @@ using SchoolAccount.SharedKernel;
 using SchoolAccount.TestCommon.Builders.Abstractions.Clients.Collect;
 using SchoolAccount.TestCommon.Constants;
 using SchoolAccount.Web.Mvc.Features.Journey;
+using SchoolAccount.Web.Mvc.Hosting.Options;
 using SchoolAccount.Web.Mvc.Infrastructure;
 using Shouldly;
 using static System.Net.HttpStatusCode;
@@ -475,6 +476,39 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
         // Assert
         response.StatusCode.ShouldBe(OK);
         journeyPage.GetGuidanceStyle().ShouldBe(GuidanceStyles.Links);
+    }
+
+    [Fact]
+    public async Task Browser_analytics_are_tagged_with_the_users_guidance_style()
+    {
+        // Arrange
+        var client = _factory.CreateAuthorisedClient(services =>
+        {
+            services.StubQueryHandler(_getActionHandler);
+            services.AddSingleton<TimeProvider>(_timeProvider);
+            services.UseTestFeatureFlags(_featureFlags);
+            services.AddScoped(_ => _registeredUsersClient);
+            services.Configure<ClientAnalyticsOptions>(options =>
+            {
+                options.Enabled = true;
+                options.ConnectionString = "InstrumentationKey=test";
+            });
+        });
+
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        UserHasGuidanceVariant(GuidanceStyles.Links);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
+
+        // Act
+        var response = await client.GetAsync(JourneyUrl, _cancellationToken);
+        var html = await response.Content.ReadAsStringAsync(_cancellationToken);
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        html.ShouldContain("const guidanceStyle = \"links\";");
+        html.ShouldContain("properties.guidanceStyle = guidanceStyle;");
     }
 
     [Fact]
