@@ -38,4 +38,22 @@ public class StartPageTests(SchoolAccountWebApplicationFactory<Program> factory)
             body => body.ShouldContainWithoutWhitespace("You'll need a DfE Sign-in account")
         );
     }
+
+    [Fact]
+    public async Task The_start_button_takes_signed_in_users_to_the_home_page()
+    {
+        // Arrange
+        var client = factory.CreateAuthorisedClient();
+
+        // Act
+        var response = await client.GetAsync(StartUrl, Current.CancellationToken);
+        var startPage = await AngleSharpPage.FromResponseAsync<CommonPage>(
+            response,
+            Current.CancellationToken
+        );
+
+        // Assert
+        response.IsSuccessStatusCode.ShouldBeTrue();
+        startPage.GetElementByHref("a.govuk-button--start", JourneyUrl).ShouldNotBeNull();
+    }
 }
