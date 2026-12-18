@@ -56,7 +56,7 @@ public class JourneyContentViewModelBuilder(TimeProvider timeProvider)
                     {
                         Title = link.Title,
                         Description = link.Description,
-                        LastUpdated = link.LastUpdated,
+                        LastUpdated = _dateFormatter.ToDayMonthNameAndYear(link.LastUpdated),
                         Url = link.Url,
                     })
                     .ToList(),

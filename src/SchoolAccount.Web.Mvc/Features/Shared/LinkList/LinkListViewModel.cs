@@ -9,6 +9,6 @@ public class LinkItem
 {
     public string Title { get; init; }
     public string Description { get; init; }
-    public DateOnly LastUpdated { get; init; }
+    public string LastUpdated { get; init; }
     public Uri Url { get; init; }
 }
