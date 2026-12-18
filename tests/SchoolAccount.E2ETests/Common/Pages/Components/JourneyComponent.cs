@@ -4,7 +4,7 @@ namespace SchoolAccount.E2ETests.Common.Pages.Components;
 
 /// <summary>
 /// The main column of the Journey page: the census caption and heading, the return status, the
-/// overview, and the Go to COLLECT button. From <c>Journey.cshtml</c>.
+/// overview, and the Go to COLLECT button. From <c>SingleSchoolJourney.cshtml</c>.
 /// </summary>
 public class JourneyComponent(IPage page)
     : BaseComponent(page.Locator(".govuk-grid-column-two-thirds:has(h1)"))
