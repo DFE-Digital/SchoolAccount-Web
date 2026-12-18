@@ -17,6 +17,8 @@ public record GuidanceContent
     public required GuidanceCallToAction CallToAction { get; init; }
 
     public IReadOnlyList<GuidanceStep> Steps { get; init; } = [];
+
+    public IReadOnlyList<GuidanceLink> Links { get; init; } = [];
 }
 
 public record GuidanceImportantDate
@@ -58,4 +60,15 @@ public record GuidanceStep
     public required string Title { get; init; }
 
     public required string Body { get; init; }
+}
+
+public record GuidanceLink
+{
+    public required string Title { get; init; }
+
+    public required Uri Url { get; init; }
+
+    public required string Description { get; init; }
+
+    public required DateOnly LastUpdated { get; init; }
 }

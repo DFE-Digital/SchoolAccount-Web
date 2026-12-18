@@ -46,6 +46,15 @@ public static class GuidanceMapper
                     Body = step.Body.Content,
                 })
                 .ToList(),
+            Links = file
+                .Links.Select(link => new GuidanceLink
+                {
+                    Title = link.Title,
+                    Url = link.Url,
+                    Description = link.Description,
+                    LastUpdated = link.LastUpdated,
+                })
+                .ToList(),
         };
     }
 }

@@ -1,4 +1,5 @@
 using SchoolAccount.Web.Mvc.Features.Shared.Analytics;
+using SchoolAccount.Web.Mvc.Features.Shared.LinkList;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
 
 namespace SchoolAccount.Web.Mvc.Features.Journey;
@@ -18,6 +19,8 @@ public sealed class JourneyContentViewModel
     public IReadOnlyList<UnderstandStatus> UnderstandStatuses { get; init; } = [];
 
     public StepByStepViewModelCollection? Steps { get; init; }
+
+    public LinkListViewModel? Links { get; init; }
 
     public SupportService SupportService { get; init; }
 

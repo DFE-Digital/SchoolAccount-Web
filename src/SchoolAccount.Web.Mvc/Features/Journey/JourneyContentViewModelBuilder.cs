@@ -2,7 +2,9 @@ using SchoolAccount.Application.Abstractions.Clients.Guidance;
 using SchoolAccount.SharedKernel.Authentication;
 using SchoolAccount.Web.Mvc.Features.Shared.Analytics;
 using SchoolAccount.Web.Mvc.Features.Shared.Formatting;
+using SchoolAccount.Web.Mvc.Features.Shared.LinkList;
 using SchoolAccount.Web.Mvc.Features.Shared.StepByStep;
+using GuidanceLink = SchoolAccount.Application.Abstractions.Clients.Guidance.GuidanceLink;
 
 namespace SchoolAccount.Web.Mvc.Features.Journey;
 
@@ -47,6 +49,18 @@ public class JourneyContentViewModelBuilder(TimeProvider timeProvider)
             Steps = StepByStepViewModelCollection
                 .Create("Journey:StepByStep")
                 .AddSteps(guidance.Steps),
+            Links = new LinkListViewModel
+            {
+                Links = guidance
+                    .Links.Select(link => new LinkItem
+                    {
+                        Title = link.Title,
+                        Description = link.Description,
+                        LastUpdated = link.LastUpdated,
+                        Url = link.Url,
+                    })
+                    .ToList(),
+            },
             IsCensusClosed = isCensusClosed,
             GuidanceStyle = guidanceStyle,
         };
