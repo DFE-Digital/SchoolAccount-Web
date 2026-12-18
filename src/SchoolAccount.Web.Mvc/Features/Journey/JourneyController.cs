@@ -39,13 +39,14 @@ public class JourneyController(
     )
     {
         var isCensusClosed = await featureManager.IsEnabledAsync(FeatureFlags.CensusClosure);
+        var organisation = userContext.Organisation!;
 
         var query = new GetActionQuery
         {
             ActionId = actionId,
             Id = userContext.Id!,
             EmailAddress = userContext.EmailAddress!,
-            Organisation = userContext.Organisation!,
+            Organisation = organisation,
         };
 
         var actionResult = await getActionHandler.Handle(query, cancellationToken);
@@ -62,13 +63,19 @@ public class JourneyController(
             );
         }
 
-        var builder = new JourneyViewModelBuilder(timeProvider);
-        var journeyViewModel = builder.Build(
-            actionResult.Value,
-            userContext.Organisation!,
-            isCensusClosed
-        );
+        if (organisation.IsEstablishment)
+        {
+            var builder = new SingleSchoolJourneyViewModelBuilder(timeProvider);
+            var viewModel = builder.Build(actionResult.Value, organisation, isCensusClosed);
 
-        return View(nameof(Journey), journeyViewModel);
+            return View("SingleSchoolJourney", viewModel);
+        }
+        else
+        {
+            var builder = new MultipleSchoolsJourneyViewModelBuilder(timeProvider);
+            var viewModel = builder.Build(actionResult.Value, organisation, isCensusClosed);
+
+            return View("MultipleSchoolsJourney", viewModel);
+        }
     }
 }

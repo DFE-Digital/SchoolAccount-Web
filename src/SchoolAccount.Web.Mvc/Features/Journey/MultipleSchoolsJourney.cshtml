@@ -1,0 +1,67 @@
+@model SchoolAccount.Web.Mvc.Features.Journey.MultipleSchoolsJourneyViewModel
+@{
+    ViewData["Title"] = "Journey";
+    ViewData["EnableApplicationInsights"] = true;
+    ViewData["AnalyticsPage"] = "journey";
+    ViewData["AnalyticsOrganisation"] = Model.Content.Analytics;
+}
+
+<partial name="ClosureBanner.cshtml" model="@Model.Content"/>
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <span class="govuk-caption-xl census-title">@Model.Content.Caption</span>
+        <h1 class="govuk-heading-l">@Model.Content.Title</h1>
+
+        @if (Model.Content.DisplayOverview)
+        {
+            <h2 class="govuk-heading-m">Overview</h2>
+            <p class="govuk-body">@Model.Content.Overview</p>
+        }
+
+        <partial
+            name="~/Features/Shared/MultipleSchoolsStatusTable/MultipleSchoolsStatusTable.cshtml"
+            model="@Model.StatusTable"/>
+
+        @if (Model.Content.TryGetSteps(out var steps))
+        {
+            <h2 class="govuk-heading-m">Step by step</h2>
+            <partial name="~/Features/Shared/StepByStep/StepByStep.cshtml" model="@steps"/>
+        }
+    </div>
+
+    <div class="govuk-grid-column-one-third">
+        <partial name="JourneyImportantDates.cshtml" model="@Model.Content"/>
+
+        @if (Model.Content.DisplayUnderstandStatuses)
+        {
+            <h2 class="govuk-heading-m">About your status</h2>
+
+            @if (Model.StatusTable.AllStatusesUnavailable)
+            {
+                <p class="govuk-body">Statuses are currently unavailable. When we can display status information, you
+                    can see what they mean below.</p>
+            }
+
+            <p class="govuk-body">
+                Statuses are updated overnight. You will be emailed when the status changes.
+            </p>
+
+            <govuk-details>
+                <govuk-details-summary analytics-id="status.details.understand-statuses">
+                    What your status means
+                </govuk-details-summary>
+                <govuk-details-text>
+                    <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+                        @foreach (var status in Model.Content.UnderstandStatuses)
+                        {
+                            <li><strong>@status.Name</strong>: @status.Description</li>
+                        }
+                    </ul>
+                </govuk-details-text>
+            </govuk-details>
+        }
+
+        <partial name="JourneySupportService.cshtml" model="@Model.Content"/>
+    </div>
+</div>

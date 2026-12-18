@@ -2,7 +2,7 @@
 @using SchoolAccount.Web.Mvc.Infrastructure
 
 <div>
-    @if (Model.SchoolStatuses.Any())
+    @if (Model.Schools.Any())
     {
         <table class="govuk-table" data-module="moj-sortable-table">
             <caption class="govuk-table__caption govuk-table__caption--m">
@@ -20,7 +20,7 @@
             </tr>
             </thead>
             <tbody class="govuk-table__body">
-            @foreach (var schoolStatus in Model.SchoolStatuses)
+            @foreach (var schoolStatus in Model.Schools)
             {
                 <tr class="govuk-table__row">
                     <td class="govuk-table__cell">@schoolStatus.Name</td>
