@@ -15,9 +15,17 @@
 
         <h2 class="govuk-heading-m">Current status</h2>
 
-        <strong class="govuk-tag govuk-tag--grey status-tag govuk-!-margin-bottom-6 govuk-tag--wide">
-            @Model.SchoolStatus.Status
-        </strong>
+        <div class="status-tags govuk-!-margin-bottom-6">
+            <strong class="govuk-tag govuk-tag--grey status-tag govuk-tag--wide">@Model.SchoolStatus.Status</strong>
+            @if (Model.SchoolStatus.ShowErrors)
+            {
+                <strong class="govuk-tag govuk-tag--grey govuk-tag--wide">Errors: @Model.SchoolStatus.Errors</strong>
+            }
+            @if (Model.SchoolStatus.ShowQueries)
+            {
+                <strong class="govuk-tag govuk-tag--grey govuk-tag--wide">Queries: @Model.SchoolStatus.Queries</strong>
+            }
+        </div>
 
         @if (Model.Content.DisplayUnderstandStatuses)
         {

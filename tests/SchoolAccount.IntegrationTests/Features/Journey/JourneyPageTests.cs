@@ -1087,6 +1087,216 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
             .ShouldBe("journey.feedback.button.give-feedback");
     }
 
+    [Fact]
+    public async Task The_status_errors_and_queries_tags_are_visible_for_single_establishments()
+    {
+        // Arrange
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                AnActionResponse()
+                    .WithSchoolStatuses(
+                        AnActionStatusesResponse()
+                            .WithId(OrganisationConstants.FakeSchoolId)
+                            .WithName("Test School 1")
+                            .WithAction(
+                                "Autumn Census 2026",
+                                "Authorised",
+                                1,
+                                2,
+                                new DateTime(2026, 10, 3, 9, 0, 0, DateTimeKind.Utc)
+                            )
+                    )
+                    .AsSuccess()
+            );
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage.ShouldSatisfyAllConditions(
+            page => page.GetElementContainingText(".govuk-tag", "Authorised").ShouldNotBeNull(),
+            page => page.GetElementContainingText(".govuk-tag", "Errors: 1").ShouldNotBeNull(),
+            page => page.GetElementContainingText(".govuk-tag", "Queries: 2").ShouldNotBeNull()
+        );
+    }
+
+    [Theory]
+    [InlineData(CollectNoDataStatus, CollectNoDataStatus)]
+    [InlineData(CollectUnavailableStatus, StatusUnavailableLabel)]
+    public async Task The_errors_and_queries_tags_are_not_visible_when_the_status_is_no_data_or_unavailable(
+        string status,
+        string displayedStatus
+    )
+    {
+        // Arrange
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                AnActionResponse()
+                    .WithSchoolStatuses(
+                        AnActionStatusesResponse()
+                            .WithId(OrganisationConstants.FakeSchoolId)
+                            .WithName("Test School 1")
+                            .WithAction(
+                                "Autumn Census 2026",
+                                status,
+                                1,
+                                2,
+                                new DateTime(2026, 10, 3, 9, 0, 0, DateTimeKind.Utc)
+                            )
+                    )
+                    .AsSuccess()
+            );
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage.ShouldSatisfyAllConditions(
+            page => page.GetFirstTag().ShouldBe(displayedStatus),
+            page => page.GetElementContainingText(".govuk-tag", "Errors").ShouldBeNull(),
+            page => page.GetElementContainingText(".govuk-tag", "Queries").ShouldBeNull()
+        );
+    }
+
+    [Fact]
+    public async Task A_single_school_with_no_status_from_Collect_shows_status_unavailable_without_errors_and_queries()
+    {
+        // Arrange
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(AnActionResponse().AsSuccess());
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage.ShouldSatisfyAllConditions(
+            page => page.GetFirstTag().ShouldBe(StatusUnavailableLabel),
+            page => page.GetElementContainingText(".govuk-tag", "Errors").ShouldBeNull(),
+            page => page.GetElementContainingText(".govuk-tag", "Queries").ShouldBeNull()
+        );
+    }
+
+    [Fact]
+    public async Task A_single_school_with_no_status_from_Collect_sees_that_statuses_are_unavailable()
+    {
+        // Arrange
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
+                            .WithUnderstandStatus(
+                                AUnderstandStatus()
+                                    .WithName("Test Status")
+                                    .WithDescription("Test status description.")
+                            )
+                    )
+                    .AsSuccess()
+            );
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage
+            .GetElementContentByText(
+                "p",
+                "Statuses are currently unavailable. When we can display status information, you can see what they mean below."
+            )
+            .ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task A_single_school_with_only_an_error_count_sees_errors_without_queries()
+    {
+        // Arrange
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                AnActionResponse()
+                    .WithSchoolStatus(
+                        AnActionStatusesResponse()
+                            .WithId(OrganisationConstants.FakeSchoolId)
+                            .WithAction(JourneyActionId, "Authorised", errors: 3, queries: null)
+                    )
+                    .AsSuccess()
+            );
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage.ShouldSatisfyAllConditions(
+            page => page.GetElementContentByText(".govuk-tag", "Errors").ShouldBe("Errors: 3"),
+            page => page.GetElementContainingText(".govuk-tag", "Queries").ShouldBeNull()
+        );
+    }
+
+    [Fact]
+    public async Task A_single_school_without_error_and_query_counts_does_not_show_blank_counts()
+    {
+        // Arrange
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                AnActionResponse()
+                    .WithSchoolStatus(
+                        AnActionStatusesResponse()
+                            .WithId(OrganisationConstants.FakeSchoolId)
+                            .WithAction(JourneyActionId, "Authorised", errors: null, queries: null)
+                    )
+                    .AsSuccess()
+            );
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage.ShouldSatisfyAllConditions(
+            page => page.GetFirstTag().ShouldBe("Authorised"),
+            page => page.GetElementContainingText(".govuk-tag", "Errors").ShouldBeNull(),
+            page => page.GetElementContainingText(".govuk-tag", "Queries").ShouldBeNull()
+        );
+    }
+
     private static GetActionStatusesResponseBuilder TheSignedInSchoolsStatus(string status)
     {
         return AnActionStatusesResponse()
