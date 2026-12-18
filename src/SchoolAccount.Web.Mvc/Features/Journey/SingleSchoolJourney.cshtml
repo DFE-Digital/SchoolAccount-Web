@@ -77,7 +77,7 @@
         @if (Model.Content.GuidanceStyle == GuidanceStyles.Links)
         {
             <h2 class="govuk-heading-m">Guidance</h2>
-            <partial name="~/Features/Shared/LinkList/LinkList.cshtml" model="@Model.Content.Links"/>
+            <partial name="~/Features/Shared/LinkList/LinkList.cshtml" model="@Model.Content.GuidanceLinks"/>
         }
 
         @if (!Model.Content.IsCensusClosed)

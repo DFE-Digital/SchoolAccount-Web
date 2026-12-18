@@ -127,6 +127,9 @@ public class BlobStorageGuidanceClientTests : IDisposable
               "steps": [
                 { "order": 2, "key": "second", "title": "Second", "body": { "content": "<p>2</p>" } },
                 { "order": 1, "key": "first", "title": "First", "body": { "content": "<p>1</p>" } }
+              ],
+              "links": [
+                  {"title": "Test", "url": "https://example.com", "description": "Test", "lastUpdated": "2026-10-13"}
               ]
             }
             """;

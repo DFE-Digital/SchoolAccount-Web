@@ -20,7 +20,7 @@ public sealed class JourneyContentViewModel
 
     public StepByStepViewModelCollection? Steps { get; init; }
 
-    public LinkListViewModel? Links { get; init; }
+    public LinkListViewModel GuidanceLinks { get; init; }
 
     public SupportService SupportService { get; init; }
 

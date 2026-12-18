@@ -30,10 +30,10 @@
             <partial name="~/Features/Shared/StepByStep/StepByStep.cshtml" model="@steps"/>
         }
         
-        @if (Model.Content.GuidanceStyle == GuidanceStyles.Links)
+        @if (Model.Content is { GuidanceStyle: GuidanceStyles.Links, GuidanceLinks.Links.Count: > 0 })
         {
             <h2 class="govuk-heading-m">Guidance</h2>
-            <partial name="~/Features/Shared/LinkList/LinkList.cshtml" model="@Model.Content.Links"/>
+            <partial name="~/Features/Shared/LinkList/LinkList.cshtml" model="@Model.Content.GuidanceLinks"/>
         }
     </div>
 

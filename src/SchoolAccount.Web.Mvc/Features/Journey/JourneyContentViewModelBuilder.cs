@@ -49,15 +49,15 @@ public class JourneyContentViewModelBuilder(TimeProvider timeProvider)
             Steps = StepByStepViewModelCollection
                 .Create("Journey:StepByStep")
                 .AddSteps(guidance.Steps),
-            Links = new LinkListViewModel
+            GuidanceLinks = new LinkListViewModel
             {
                 Links = guidance
                     .Links.Select(link => new LinkItem
                     {
                         Title = link.Title,
+                        Url = link.Url,
                         Description = link.Description,
                         LastUpdated = _dateFormatter.ToDayMonthNameAndYear(link.LastUpdated),
-                        Url = link.Url,
                     })
                     .ToList(),
             },

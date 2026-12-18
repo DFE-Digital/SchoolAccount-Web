@@ -477,6 +477,96 @@ public class JourneyPageTests : IClassFixture<SchoolAccountWebApplicationFactory
         journeyPage.GetGuidanceStyle().ShouldBe(GuidanceStyles.Links);
     }
 
+    [Theory]
+    [InlineData(OrganisationConstants.TrustJson)]
+    [InlineData(OrganisationConstants.SingleSchoolJson)]
+    public async Task A_user_marked_with_links_style_can_see_the_guidance_links(
+        string organisationJson
+    )
+    {
+        // Arrange
+        _client.WithOrganisation(organisationJson);
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        UserHasGuidanceVariant(GuidanceStyles.Links);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
+                            .WithLink(
+                                "Test link",
+                                "https://test.example",
+                                "New description",
+                                new DateOnly(2026, 10, 1)
+                            )
+                    )
+                    .AsSuccess()
+            );
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage.GetGuidanceStyle().ShouldBe(GuidanceStyles.Links);
+
+        var links = journeyPage.GetGuidanceLinksComponent().GetLinks();
+        links.Count.ShouldBe(1);
+        links[0]
+            .ShouldSatisfyAllConditions(
+                link => link.GetTitle().ShouldBe("Test link"),
+                link => link.GetHref().ShouldBe("https://test.example/"),
+                link => link.GetDescription().ShouldBe("New description"),
+                link => link.GetLastUpdated().ShouldBe("Last updated: 1 October 2026")
+            );
+    }
+
+    [Fact]
+    public async Task Each_guidance_link_opens_in_a_new_tab()
+    {
+        // Arrange
+        _client.WithOrganisation(OrganisationConstants.TrustJson);
+        _featureFlags.Disable(FeatureFlags.CensusClosure);
+        UserHasGuidanceVariant(GuidanceStyles.Links);
+        _getActionHandler
+            .Handle(Arg.Any<GetActionQuery>(), Arg.Any<CancellationToken>())
+            .Returns(
+                AnActionResponse()
+                    .WithGuidance(
+                        AGuidanceContent()
+                            .WithLink(
+                                "Test link",
+                                "https://test.example",
+                                "New description",
+                                new DateOnly(2026, 10, 1)
+                            )
+                    )
+                    .AsSuccess()
+            );
+
+        // Act
+        var response = await _client.GetAsync(JourneyUrl, _cancellationToken);
+        var journeyPage = await AngleSharpPage.FromResponseAsync<JourneyPage>(
+            response,
+            _cancellationToken
+        );
+
+        // Assert
+        response.StatusCode.ShouldBe(OK);
+        journeyPage.GetGuidanceStyle().ShouldBe(GuidanceStyles.Links);
+
+        var links = journeyPage.GetGuidanceLinksComponent().GetLinks();
+        links.ShouldNotBeEmpty();
+        links.ShouldAllBe(link =>
+            link.GetTarget() == "_blank" && link.GetRel() == "noreferrer noopener"
+        );
+    }
+
     [Fact]
     public async Task A_user_who_is_not_registered_gets_step_by_step_guidance()
     {

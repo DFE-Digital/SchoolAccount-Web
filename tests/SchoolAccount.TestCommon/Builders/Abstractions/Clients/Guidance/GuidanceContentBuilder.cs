@@ -7,6 +7,7 @@ public class GuidanceContentBuilder
     private readonly List<GuidanceImportantDate> _importantDates = [];
     private readonly List<GuidanceUnderstandStatus> _understandStatuses = [];
     private readonly List<GuidanceStep> _steps = [];
+    private readonly List<GuidanceLink> _links = [];
     private string _callToActionLabel = "Go to Autumn Census 2026";
 
     private Uri _callToActionUrl = new(
@@ -120,6 +121,26 @@ public class GuidanceContentBuilder
         return this;
     }
 
+    public GuidanceContentBuilder WithLink(
+        string title,
+        string url,
+        string description,
+        DateOnly lastUpdated
+    )
+    {
+        _links.Add(
+            new GuidanceLink
+            {
+                Title = title,
+                Url = new(url),
+                Description = description,
+                LastUpdated = lastUpdated,
+            }
+        );
+
+        return this;
+    }
+
     public GuidanceContentBuilder WithStep(string key, string title)
     {
         _steps.Add(
@@ -163,6 +184,7 @@ public class GuidanceContentBuilder
                 Url = _supportServiceUrl,
             },
             Steps = _steps,
+            Links = _links,
             CallToAction = new GuidanceCallToAction
             {
                 Label = _callToActionLabel,
