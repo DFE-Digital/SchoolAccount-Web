@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddControllersWithFeatureViews();
         services.AddGovUkFrontend();
         services.AddScoped<IHeaderContentProvider, HeaderContentProvider>();
+        services.AddScoped<GuidanceStyleProvider>();
         services.AddCustomFeatureManagement(configuration);
         services.AddCensusSettings(configuration);
 

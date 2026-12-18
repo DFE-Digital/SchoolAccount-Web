@@ -8,7 +8,7 @@
 
 <partial name="ClosureBanner.cshtml" model="@Model.Content"/>
 
-<div class="govuk-grid-row">
+<div class="govuk-grid-row" data-guidance-style="@Model.Content.GuidanceStyle">
     <div class="govuk-grid-column-two-thirds">
         <span class="govuk-caption-xl census-title">@Model.Content.Caption</span>
         <h1 class="govuk-heading-l">@Model.Content.Title</h1>

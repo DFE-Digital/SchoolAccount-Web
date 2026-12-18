@@ -13,7 +13,8 @@ public class JourneyContentViewModelBuilder(TimeProvider timeProvider)
     public JourneyContentViewModel Build(
         GuidanceContent guidance,
         Organisation organisation,
-        bool isCensusClosed
+        bool isCensusClosed,
+        string guidanceStyle
     )
     {
         return new JourneyContentViewModel
@@ -47,6 +48,7 @@ public class JourneyContentViewModelBuilder(TimeProvider timeProvider)
                 .Create("Journey:StepByStep")
                 .AddSteps(guidance.Steps),
             IsCensusClosed = isCensusClosed,
+            GuidanceStyle = guidanceStyle,
         };
     }
 }

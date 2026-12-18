@@ -12,7 +12,8 @@ public class SingleSchoolJourneyViewModelBuilder(TimeProvider timeProvider)
     public SingleSchoolJourneyViewModel Build(
         GetActionResponse action,
         Organisation organisation,
-        bool isCensusClosed
+        bool isCensusClosed,
+        string guidanceStyle
     )
     {
         var guidance = action.Guidance;
@@ -28,7 +29,7 @@ public class SingleSchoolJourneyViewModelBuilder(TimeProvider timeProvider)
 
         return new SingleSchoolJourneyViewModel
         {
-            Content = _contentBuilder.Build(guidance, organisation, isCensusClosed),
+            Content = _contentBuilder.Build(guidance, organisation, isCensusClosed, guidanceStyle),
             SchoolStatus = schoolStatus,
             CallToAction = new CallToAction
             {

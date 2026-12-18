@@ -16,6 +16,7 @@ public class JourneyController(
     IQueryHandler<GetActionQuery, GetActionResponse> getActionHandler,
     IFeatureManager featureManager,
     TimeProvider timeProvider,
+    GuidanceStyleProvider guidanceStyleProvider,
     IOptions<CensusSettings> censusSettings
 ) : Controller
 {
@@ -63,17 +64,29 @@ public class JourneyController(
             );
         }
 
+        var guidanceStyle = await guidanceStyleProvider.GetGuidanceStyleAsync(cancellationToken);
+
         if (organisation.IsEstablishment)
         {
             var builder = new SingleSchoolJourneyViewModelBuilder(timeProvider);
-            var viewModel = builder.Build(actionResult.Value, organisation, isCensusClosed);
+            var viewModel = builder.Build(
+                actionResult.Value,
+                organisation,
+                isCensusClosed,
+                guidanceStyle
+            );
 
             return View("SingleSchoolJourney", viewModel);
         }
         else
         {
             var builder = new MultipleSchoolsJourneyViewModelBuilder(timeProvider);
-            var viewModel = builder.Build(actionResult.Value, organisation, isCensusClosed);
+            var viewModel = builder.Build(
+                actionResult.Value,
+                organisation,
+                isCensusClosed,
+                guidanceStyle
+            );
 
             return View("MultipleSchoolsJourney", viewModel);
         }
