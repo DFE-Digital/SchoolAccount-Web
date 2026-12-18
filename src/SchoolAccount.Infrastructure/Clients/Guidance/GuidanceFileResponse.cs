@@ -21,6 +21,8 @@ public class GuidanceFileResponse
 
     public required IReadOnlyList<GuidanceFileResponseStep> Steps { get; init; } = [];
 
+    public required IReadOnlyList<GuidanceFileResponseLink> Links { get; init; } = [];
+
     public required GuidanceFileResponseCallToAction CallToAction { get; init; }
 }
 
@@ -60,6 +62,17 @@ public class GuidanceFileResponseStepBody
 {
     public string MimeType { get; init; }
     public required string Content { get; init; }
+}
+
+public record GuidanceFileResponseLink
+{
+    public required string Title { get; init; }
+
+    public required Uri Url { get; init; }
+
+    public required string Description { get; init; }
+
+    public required DateOnly LastUpdated { get; init; }
 }
 
 [DynamicallyAccessedMembers(AllProperties | AllConstructors)]

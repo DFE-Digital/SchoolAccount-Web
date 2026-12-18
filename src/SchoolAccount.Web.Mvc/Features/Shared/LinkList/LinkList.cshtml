@@ -1,0 +1,26 @@
+@model SchoolAccount.Web.Mvc.Features.Shared.LinkList.LinkListViewModel
+
+<p class="govuk-body">The following links open in a new tab.</p>
+
+<ul class="govuk-task-list">
+  @foreach (var link in Model.Links)
+  {
+    <li class="govuk-task-list__item govuk-task-list__item--with-link">
+      <div class="govuk-task-list__name-and-hint">
+        <a
+          class="govuk-link govuk-task-list__link govuk-link--no-visited-state"
+          rel="noreferrer noopener"
+          href="@link.Url"
+          target="_blank"
+        >
+          @link.Title
+        </a>
+        <div class="govuk-task-list__hint">
+          <p class="govuk-body govuk-!-margin-bottom-1">@link.Description</p>
+          <p class="govuk-body-s govuk-!-margin-bottom-0">Last updated: @link.LastUpdated</p>
+        </div>
+      </div>
+    </li>
+  }
+</ul>
+

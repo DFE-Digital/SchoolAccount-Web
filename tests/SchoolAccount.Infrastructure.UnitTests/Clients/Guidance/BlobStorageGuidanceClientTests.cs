@@ -45,6 +45,14 @@ public class BlobStorageGuidanceClientTests : IDisposable
               "title": "Check the census dates",
               "body": { "mimeType": "text/html", "content": "<p>There are two important dates to know.</p>" }
             }
+          ],
+          "links": [
+            {
+              "title": "Complete the school census",
+              "url": "https://guidance.example.com",
+              "description": "Guidance on what we need for the school census.",
+              "lastUpdated": "2026-10-13"
+            }
           ]
         }
         """;
@@ -78,7 +86,14 @@ public class BlobStorageGuidanceClientTests : IDisposable
             content => content.CallToAction.Label.ShouldBe("Go to COLLECT"),
             content => content.Steps.ShouldHaveSingleItem().Key.ShouldBe("check-census-dates"),
             content =>
-                content.Steps[0].Body.ShouldBe("<p>There are two important dates to know.</p>")
+                content.Steps[0].Body.ShouldBe("<p>There are two important dates to know.</p>"),
+            content => content.Links[0].Title.ShouldBe("Complete the school census"),
+            content => content.Links[0].Url.ShouldBe(new Uri("https://guidance.example.com")),
+            content =>
+                content
+                    .Links[0]
+                    .Description.ShouldBe("Guidance on what we need for the school census."),
+            content => content.Links[0].LastUpdated.ShouldBe(new DateOnly(2026, 10, 13))
         );
     }
 
@@ -112,6 +127,9 @@ public class BlobStorageGuidanceClientTests : IDisposable
               "steps": [
                 { "order": 2, "key": "second", "title": "Second", "body": { "content": "<p>2</p>" } },
                 { "order": 1, "key": "first", "title": "First", "body": { "content": "<p>1</p>" } }
+              ],
+              "links": [
+                  {"title": "Test", "url": "https://example.com", "description": "Test", "lastUpdated": "2026-10-13"}
               ]
             }
             """;

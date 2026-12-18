@@ -113,4 +113,58 @@ public class JourneyPage : AngleSharpPage
             }
         }
     }
+
+    public JourneyGuidanceLinksElement GetGuidanceLinksComponent()
+    {
+        return new JourneyGuidanceLinksElement(Document.QuerySelector("ul.govuk-task-list"));
+    }
+
+    public class JourneyGuidanceLinksElement(IElement? wrapper)
+    {
+        public IReadOnlyList<JourneyGuidanceLinkElement> GetLinks()
+        {
+            return wrapper
+                ?.QuerySelectorAll("li.govuk-task-list__item")
+                .Select(li => new JourneyGuidanceLinkElement(li))
+                .ToList()
+                ?? [];
+        }
+
+        public class JourneyGuidanceLinkElement(IElement element)
+        {
+            private IElement? Anchor => element.QuerySelector("a.govuk-task-list__link");
+
+            private IElement? Hint => element.QuerySelector(".govuk-task-list__hint");
+
+            public string? GetTitle()
+            {
+                return GetNormalisedText(Anchor);
+            }
+
+            public string? GetHref()
+            {
+                return Anchor?.GetAttribute("href");
+            }
+
+            public string? GetTarget()
+            {
+                return Anchor?.GetAttribute("target");
+            }
+
+            public string? GetRel()
+            {
+                return Anchor?.GetAttribute("rel");
+            }
+
+            public string? GetDescription()
+            {
+                return GetNormalisedText(Hint?.QuerySelector("p.govuk-body"));
+            }
+
+            public string? GetLastUpdated()
+            {
+                return GetNormalisedText(Hint?.QuerySelector("p.govuk-body-s"));
+            }
+        }
+    }
 }

@@ -1,4 +1,5 @@
-﻿@model SchoolAccount.Web.Mvc.Features.Journey.SingleSchoolJourneyViewModel
+﻿@using SchoolAccount.Web.Mvc.Features.Journey
+@model SchoolAccount.Web.Mvc.Features.Journey.SingleSchoolJourneyViewModel
 @{
     ViewData["Title"] = "Journey";
     ViewData["EnableApplicationInsights"] = true;
@@ -68,10 +69,16 @@
             <p class="govuk-body">@Model.Content.Overview</p>
         }
 
-        @if (Model.Content.TryGetSteps(out var steps))
+        @if (Model.Content.GuidanceStyle == GuidanceStyles.StepByStep && Model.Content.TryGetSteps(out var steps))
         {
             <h2 class="govuk-heading-m">Step by step</h2>
             <partial name="~/Features/Shared/StepByStep/StepByStep.cshtml" model="@steps"/>
+        }
+        
+        @if (Model.Content.GuidanceStyle == GuidanceStyles.Links)
+        {
+            <h2 class="govuk-heading-m">Guidance</h2>
+            <partial name="~/Features/Shared/LinkList/LinkList.cshtml" model="@Model.Content.GuidanceLinks"/>
         }
 
         @if (!Model.Content.IsCensusClosed)

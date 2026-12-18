@@ -1,0 +1,11 @@
+.govuk-task-list__item {
+  display: grid;
+  grid-template-columns: calc(100% - 180px) 180px;
+}
+.govuk-task-list__hint {
+  p {
+    &.due-date {
+      color: #000000;
+    }
+  }
+}

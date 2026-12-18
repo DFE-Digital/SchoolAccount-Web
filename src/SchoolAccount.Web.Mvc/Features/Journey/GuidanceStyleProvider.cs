@@ -1,5 +1,6 @@
 using SchoolAccount.Application.Abstractions.Clients.RegisteredUsers;
 using SchoolAccount.SharedKernel;
+using static SchoolAccount.Web.Mvc.Features.Journey.GuidanceStyles;
 
 namespace SchoolAccount.Web.Mvc.Features.Journey;
 
@@ -17,7 +18,7 @@ public class GuidanceStyleProvider(
     {
         if (userContext.Organisation is null || string.IsNullOrWhiteSpace(userContext.EmailAddress))
         {
-            return GuidanceStyles.StepByStep;
+            return StepByStep;
         }
 
         var result = await registeredUsersClient.GetRegisteredUser(
@@ -36,11 +37,9 @@ public class GuidanceStyleProvider(
                 );
             }
 
-            return GuidanceStyles.StepByStep;
+            return StepByStep;
         }
 
-        return result.Value.GuidanceVariant == GuidanceStyles.Links
-            ? GuidanceStyles.Links
-            : GuidanceStyles.StepByStep;
+        return result.Value.GuidanceVariant == Links ? Links : StepByStep;
     }
 }
