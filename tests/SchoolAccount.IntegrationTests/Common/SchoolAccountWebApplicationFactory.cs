@@ -14,6 +14,12 @@ namespace SchoolAccount.IntegrationTests.Common;
 public class SchoolAccountWebApplicationFactory<TProgram> : WebApplicationFactory<TProgram>
     where TProgram : class
 {
+    static SchoolAccountWebApplicationFactory()
+    {
+        // Each test host watches files, and on Linux every watcher uses up one of a small number of inotify instances
+        Environment.SetEnvironmentVariable("DOTNET_USE_POLLING_FILE_WATCHER", "true");
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("IntegrationTests");
